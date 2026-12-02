@@ -1,364 +1,1576 @@
-/* [AI-Assisted: Copilot SDK | 2026-11-06] Intent: Style a responsive and readable D&D proficiency builder. */
+/* [AI-Assisted: Copilot SDK | 2026-12-01]
+   Intent: Use a clean dark palette, fantasy typography, and consistent red accents across the guide. */
 :root {
-    color-scheme: light;
-    font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-    color: #23332d;
-    background: #f5f1e8;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    --ink: #23332d;
-    --muted: #64736a;
-    --green: #245c46;
-    --green-dark: #193e31;
-    --paper: #fffdf8;
-    --line: #dedfd4;
-    --soft-green: #e8f0e9;
-    --gold: #c28b3c;
-    --error: #9e3b32;
+    --guide-ink: #f2eeee;
+    --guide-muted: #b7c3c2;
+    --guide-red: #C73032;
+    --guide-panel: #020808;
+    --guide-line: #f2eeee;
+    --bs-danger: #C73032;
+    --bs-danger-rgb: 199, 48, 50;
+    --bs-link-color: #C73032;
+    --bs-link-hover-color: #C73032;
+    color-scheme: dark;
 }
 
-* {
-    box-sizing: border-box;
+html,
+body {
+    min-height: 100%;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto !important;
 }
 
 body {
     min-width: 320px;
-    margin: 0;
-    background:
-        radial-gradient(ellipse at top left, rgba(194, 139, 60, 0.1), transparent 34rem),
-        #f5f1e8;
+    background: #020606;
+    color: var(--guide-ink);
+    font-family: Georgia, "Times New Roman", serif;
 }
 
-button,
-input,
-select {
-    font: inherit;
+main,
+.modal-content {
+    color: var(--guide-ink);
 }
 
-a {
-    color: var(--green);
-    text-underline-offset: 0.2em;
-}
-
-a:hover {
-    color: var(--green-dark);
-}
-
-.page-shell {
-    width: min(100% - 2rem, 1020px);
-    margin: 0 auto;
-    padding: 3.75rem 0 2rem;
-}
-
-.page-header {
-    max-width: 680px;
-    margin: 0 auto 2rem;
-    text-align: center;
-}
-
-.eyebrow {
-    margin: 0 0 0.55rem;
-    color: var(--green);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.13em;
-    line-height: 1.4;
-    text-transform: uppercase;
+main.container-fluid {
+    max-width: 78rem;
+    margin-inline: auto;
 }
 
 h1,
 h2,
 h3,
-p {
-    margin-top: 0;
+h4,
+.modal-title {
+    color: var(--guide-ink);
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    letter-spacing: 0;
 }
 
-h1 {
-    margin-bottom: 0.65rem;
-    color: var(--green-dark);
+.text-body-secondary {
+    color: var(--guide-muted) !important;
+}
+
+.workflow-page,
+#character-page,
+#backstory-page {
+    background: transparent;
+}
+
+#character-page .choice-card,
+#proficiency-page fieldset,
+#backstory-page .card {
+    border: 1px solid var(--guide-line);
+    border-radius: 0;
+    background: var(--guide-panel);
+    color: var(--guide-ink);
+    box-shadow: none;
+}
+
+#character-page .choice-card-heading {
+    background: transparent;
+}
+
+#character-page .choice-card-heading .card-title,
+#character-page .choice-control-panel .btn-link,
+.guide-accent {
+    color: var(--guide-red) !important;
+}
+
+#character-page .choice-image-space {
+    border: 1px solid var(--guide-line);
+    border-radius: 0;
+    background: #c4d2d1;
+    color: #172424;
+}
+
+.btn-primary,
+.btn-outline-primary,
+.btn-outline-light,
+.btn-outline-secondary {
+    --bs-btn-color: var(--guide-red);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--guide-red);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--guide-red);
+    --bs-btn-hover-border-color: var(--guide-red);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--guide-red);
+    --bs-btn-active-border-color: var(--guide-red);
+    --bs-btn-disabled-color: var(--guide-red);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--guide-red);
+    border-radius: 0;
+    font-weight: 700;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--guide-red);
+    --bs-btn-border-width: 1px;
+}
+
+.btn-danger {
+    --bs-btn-bg: var(--guide-red);
+    --bs-btn-border-color: var(--guide-red);
+    --bs-btn-hover-bg: var(--guide-red);
+    --bs-btn-hover-border-color: var(--guide-red);
+    --bs-btn-active-bg: var(--guide-red);
+    --bs-btn-active-border-color: var(--guide-red);
+}
+
+.text-danger {
+    color: var(--guide-red) !important;
+}
+
+.btn-close {
+    filter: invert(1) grayscale(1);
+}
+
+.guide-info-button,
+[data-guide-info].rounded-circle,
+#point-buy-info-button {
+    width: 1.65rem;
+    height: 1.65rem;
+    padding: 0;
+    border-radius: 50%;
+    font-family: Arial, sans-serif;
+}
+
+#point-buy-page {
+    --ability-control-size: 1.8rem;
+    --ability-control-gap: 0.35rem;
+    color: var(--guide-ink);
+}
+
+#point-buy-page #ability-scores {
+    width: min(100%, 48rem);
+    margin-inline: auto;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 1px solid var(--guide-line);
+    border-radius: 1rem;
+    background: rgb(0 0 0 / 65%);
+}
+
+#point-buy-page .ability-score-card {
+    min-height: 0;
+    padding: 0.65rem 0.35rem;
+    border-color: transparent;
+    background: transparent;
+}
+
+#point-buy-page .ability-score-abbreviation {
+    color: var(--guide-red);
+}
+
+#point-buy-page .ability-score-value,
+#point-buy-page .ability-score-value select {
+    background: #c4d2d1;
+    color: #111;
+}
+
+#point-buy-page .ability-score-value {
+    width: min(100%, 5rem);
+    height: clamp(3rem, 7vw, 4.25rem);
+    border-radius: 0.5rem;
+}
+
+#point-buy-page .ability-score-number {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+#point-buy-page .ability-score-modifier {
+    top: 0.15rem;
+    right: 0.2rem;
+    color: #233;
+    font-size: 0.65rem;
+}
+
+#point-buy-page .ability-score-controls {
+    gap: 0.25rem;
+}
+
+#point-buy-page .ability-score-controls .btn {
+    width: var(--ability-control-size);
+    height: var(--ability-control-size);
+    border-color: #c4d2d1;
+    color: #c4d2d1;
+    font-size: 1rem;
+}
+
+#point-buy-page .ability-score-controls .btn:hover:not(:disabled) {
+    background: var(--guide-red);
+    color: white;
+}
+
+#points-remaining {
+    color: var(--guide-ink);
+}
+
+#proficiency-modal .modal-content {
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid var(--guide-line);
+    border-radius: 0;
+    background: var(--guide-panel);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
+}
+
+#proficiency-modal .modal-dialog {
+    max-width: min(76rem, calc(100vw - 2rem));
+}
+
+#proficiency-modal .modal-header,
+#proficiency-modal .modal-footer {
+    border-color: #6a7373;
+    background: var(--guide-panel);
+}
+
+#proficiency-modal .modal-header p,
+#proficiency-modal .modal-body > section > p {
+    color: var(--guide-muted);
+}
+
+#proficiency-modal .modal-title,
+#proficiency-modal #choice-groups legend,
+#proficiency-modal #background-ability-bonuses h2 {
+    color: var(--guide-red);
+}
+
+#proficiency-modal #background-ability-bonuses,
+#proficiency-modal #choice-groups fieldset {
+    border: 1px solid var(--guide-line) !important;
+    border-radius: 0;
+    background: var(--guide-panel);
+    color: var(--guide-ink);
+}
+
+#proficiency-modal #choice-groups fieldset {
+    height: 100%;
+    padding: 1rem;
+}
+
+#proficiency-modal #choice-groups .form-check {
+    padding-block: 0.4rem;
+    border-top: 1px solid rgb(242 238 238 / 18%);
+}
+
+#proficiency-modal #choice-groups .form-check-input {
+    border-color: var(--guide-line);
+    background-color: #020606;
+}
+
+#proficiency-modal #choice-groups .form-check-input:checked {
+    border-color: var(--guide-red);
+    background-color: var(--guide-red);
+}
+
+#proficiency-modal #choice-groups .form-check-input:focus {
+    border-color: var(--guide-red);
+    box-shadow: 0 0 0 0.2rem rgb(199 48 50 / 25%);
+}
+
+#proficiency-modal #background-ability-bonuses {
+    padding: 1rem;
+}
+
+#proficiency-modal #saving-throws-summary {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgb(240 239 237 / 25%);
+}
+
+#proficiency-modal #saving-throws-summary h4 {
+    color: var(--guide-red);
+}
+
+#proficiency-modal #saving-throws-values {
+    color: var(--guide-ink);
+    font-size: 0.8rem;
+}
+
+#section-info-modal .modal-content,
+#point-buy-info .modal-content,
+#selection-modal .modal-content,
+#species-lineage-modal .modal-content {
+    border: 1px solid var(--guide-line);
+    border-radius: 0;
+    background: #020808;
+}
+
+#section-info-modal .modal-header,
+#point-buy-info .modal-header,
+#selection-modal .modal-header,
+#species-lineage-modal .modal-header {
+    border-color: #6a7373;
+}
+
+#character-page .choice-control-panel .btn-outline-light {
+    white-space: normal;
+}
+
+#character-page .species-lineage-button {
+    max-width: min(100%, 14rem);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+    #character-page {
+        height: auto !important;
+        min-height: 100dvh;
+        overflow: visible !important;
+    }
+
+    #character-page > section {
+        overflow: visible;
+    }
+
+    #character-page .choice-card {
+        min-height: 30rem;
+    }
+
+    #point-buy-page #ability-scores {
+        padding: 0.5rem;
+    }
+}
+
+.modal-header {
+    position: relative;
+    padding-right: 3rem !important;
+}
+
+.modal-header > .btn-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    margin: 0;
+}
+
+@media print {
+    body {
+        background: #fff;
+        color: #111;
+    }
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-01]
+   Intent: Match the Figma reference's black panels, pale text, Gothic labels, red outlines, and mint controls. */
+body {
+    background: #222;
+    color: #f0efed;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(2.5rem, 6vw, 4.25rem);
-    font-weight: 500;
-    letter-spacing: -0.045em;
+}
+
+.text-body-secondary {
+    color: #b7b7b7 !important;
+}
+
+#character-page,
+#point-buy-page,
+#backstory-page {
+    background: transparent !important;
+    color: #f0efed;
+}
+
+#character-page {
+    max-width: 25rem !important;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow: visible !important;
+}
+
+#character-page > section {
+    flex: 0 0 auto;
+    flex-grow: 0 !important;
+    overflow: visible;
+}
+
+#character-page > section > [class*="col-"] {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+    padding-right: 0.2rem;
+    padding-left: 0.2rem;
+}
+
+#character-page > header {
+    margin-bottom: 0.4rem !important;
+}
+
+#character-page > header h1,
+#point-buy-page > header h1 {
+    color: #b7b7b7;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+#character-page .choice-card {
+    height: 12.5rem;
+    min-height: 0;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #020606;
+    color: #f0efed;
+}
+
+#character-page .choice-card-heading {
+    justify-content: center;
+    padding: 0.55rem 0.4rem 0.15rem;
+    text-align: center;
+}
+
+#character-page .choice-card-heading .card-title {
+    color: var(--guide-red) !important;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+#character-page .choice-image-space {
+    flex: 1 1 auto;
+    min-height: 3rem;
+    margin: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0;
+    background: #c5d5d1;
+    color: #202725;
+    font-size: 0;
+}
+
+#character-page .choice-card-footer {
+    max-height: 42%;
+    padding: 0.25rem 0.4rem;
+    background: #020606;
+    color: #f0efed;
+}
+
+#character-page .choice-control-panel {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.1rem 0.25rem !important;
+}
+
+#character-page .choice-control-panel > div:first-child {
+    grid-column: 1 / -1;
+}
+
+#character-page .choice-control-panel > div:first-child .btn {
+    width: 100%;
+    padding: 0.05rem 0.2rem;
+    font-size: 0.65rem;
+    line-height: 1.2;
+}
+
+#character-page .choice-control-panel .text-body-secondary {
+    display: none !important;
+}
+
+#character-page .choice-control-panel [data-choice-info],
+#character-page .choice-control-panel .btn-link {
+    grid-column: 1;
+    color: #d7d7d7 !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.55rem;
+    text-align: left;
+    text-decoration: none;
+}
+
+#character-page .choice-control-panel .choice-icon-group {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 !important;
+}
+
+#character-page .choice-control-panel .choice-icon-button {
+    width: 1.35rem;
+    height: 1.35rem;
+    padding: 0.12rem;
+    border-color: #b9d1cb;
+    background: #b9d1cb;
+}
+
+#character-page .choice-control-panel .choice-icon-button img {
+    filter: brightness(0.35);
+}
+
+#character-page .species-lineage-slot {
+    right: 0;
+    left: 0;
+}
+
+#character-page .species-lineage-button {
+    max-width: 100%;
+    padding: 0.05rem 0.15rem;
+    font-size: 0.55rem;
+}
+
+#character-page > .d-flex:last-child {
+    position: relative;
+    justify-content: center !important;
+    padding-top: 0.35rem !important;
+}
+
+#character-page > .d-flex:last-child > .d-flex {
+    margin: 0 !important;
+}
+
+#character-page > .d-flex:last-child .btn {
+    padding: 0.05rem 0.35rem;
+    font-size: 0.65rem;
+    line-height: 1.25;
+}
+
+#character-page > .d-flex:last-child > button[data-guide-info] {
+    position: absolute;
+    right: 0;
+    width: 1rem;
+    height: 1rem;
+}
+
+#character-page .btn,
+#proficiency-modal .btn,
+#point-buy-page .btn {
+    font-family: Georgia, "Times New Roman", serif;
+    text-transform: none;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-outline-primary,
+.btn-outline-light,
+.btn-outline-secondary {
+    --bs-btn-color: var(--guide-red);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--guide-red);
+    --bs-btn-hover-color: #f0efed;
+    --bs-btn-hover-bg: var(--guide-red);
+    --bs-btn-hover-border-color: var(--guide-red);
+    --bs-btn-active-color: #f0efed;
+    --bs-btn-active-bg: var(--guide-red);
+    --bs-btn-active-border-color: var(--guide-red);
+    --bs-btn-disabled-color: var(--guide-red);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--guide-red);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.btn-primary,
+.btn-secondary {
+    border: 1px solid var(--guide-red);
+    color: var(--guide-red);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+    color: #f0efed;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-outline-secondary:disabled {
+    opacity: 1;
+}
+
+#character-page [data-guide-info],
+#proficiency-modal [data-guide-info],
+#point-buy-info-button {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #b9d1cb;
+    color: var(--guide-red);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.7rem;
+    font-weight: 700;
     line-height: 1;
 }
 
-.intro {
-    max-width: 560px;
-    margin: 0 auto;
-    color: var(--muted);
-    font-size: 1.05rem;
-    line-height: 1.65;
+#proficiency-modal .modal-content {
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #020202;
+    color: #f0efed;
+    box-shadow: none;
 }
 
-.builder-panel,
-.ledger-panel {
-    margin-top: 1.1rem;
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--paper);
-    box-shadow: 0 12px 35px rgba(35, 51, 45, 0.055);
+/* [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Keep proficiency choices in compact responsive thirds. */
+#proficiency-modal .modal-dialog {
+    width: min(56rem, calc(100vw - 2rem));
+    max-width: min(56rem, calc(100vw - 2rem));
+    margin: 0.5rem auto;
 }
 
-.section-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.35rem;
+#proficiency-modal .modal-header {
+    min-height: 2.5rem;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 0;
+    background: #020202;
 }
 
-.section-heading .eyebrow {
-    margin-bottom: 0.3rem;
-}
-
-h2 {
-    margin-bottom: 0;
-    color: var(--green-dark);
+#proficiency-modal .modal-header p {
+    color: #a9a9a9 !important;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(1.45rem, 3vw, 1.85rem);
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    font-size: 0.65rem;
 }
 
-.rules-chip,
-.count-chip {
-    flex: 0 0 auto;
-    padding: 0.45rem 0.7rem;
-    border: 1px solid #d5e2d7;
-    border-radius: 999px;
-    background: var(--soft-green);
-    color: var(--green-dark);
+#proficiency-modal .modal-title {
+    color: #f0efed !important;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: 1.3rem !important;
+    font-weight: 400;
+}
+
+#proficiency-modal .modal-body {
+    padding: 0.45rem 0.8rem 0.8rem;
+}
+
+#proficiency-modal .modal-body > section > p {
+    color: #b7b7b7 !important;
     font-size: 0.75rem;
-    font-weight: 750;
 }
 
-.selection-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+#proficiency-modal #back-to-choices,
+#proficiency-modal #finish-button {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.7rem;
+    line-height: 1.25;
 }
 
-.field label {
-    display: block;
-    margin-bottom: 0.45rem;
-    color: var(--ink);
-    font-size: 0.86rem;
-    font-weight: 750;
+#proficiency-modal #choice-groups fieldset,
+#proficiency-modal #background-ability-bonuses {
+    border: 1px solid #d5d5d5 !important;
+    border-radius: 0;
+    background: #020202;
+    color: #f0efed;
 }
 
-.field select {
-    width: 100%;
-    min-height: 48px;
-    padding: 0 2.4rem 0 0.8rem;
-    border: 1px solid #c9d0c8;
-    border-radius: 9px;
-    background-color: #fff;
-    color: var(--ink);
-    cursor: pointer;
+#proficiency-modal #choice-groups fieldset {
+    max-height: 14rem;
+    overflow-y: auto;
+    padding: 0.45rem 0.55rem;
+    scrollbar-color: #aaa #111;
+    scrollbar-width: thin;
 }
 
-.field select:focus-visible,
-.checkbox-option input:focus-visible {
-    outline: 3px solid rgba(36, 92, 70, 0.25);
-    outline-offset: 2px;
+#proficiency-modal #choice-groups legend {
+    color: var(--guide-red) !important;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: 0.85rem !important;
+    font-weight: 400;
 }
 
-.field select:disabled {
-    color: #849087;
-    cursor: wait;
+#proficiency-modal #choice-groups fieldset > p {
+    margin-bottom: 0.35rem;
+    color: #b7b7b7 !important;
+    font-size: 0.65rem;
 }
 
-.status-message {
-    min-height: 1.45rem;
-    margin: 1rem 0 0;
-    color: var(--muted);
-    font-size: 0.88rem;
+#proficiency-modal #choice-groups .form-check {
+    min-height: 1rem;
+    padding: 0.12rem 0 0.12rem 1.15rem;
+    border-top: 1px solid rgb(240 239 237 / 18%);
+    color: #f0efed;
+    font-size: 0.7rem;
 }
 
-.status-message.success {
-    color: var(--green);
+#proficiency-modal #choice-groups .form-check-input {
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-top: 0.16rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 50%;
+    background-color: #020202;
+    background-image: none;
+    box-shadow: none;
 }
 
-.status-message.error {
-    color: var(--error);
+#proficiency-modal #choice-groups .form-check-input:checked {
+    border-color: var(--guide-red);
+    background-color: var(--guide-red);
+    background-image: none;
+}
+
+#proficiency-modal #choice-groups .form-check-input:disabled + .form-check-label {
+    color: #8d8d8d;
+}
+
+#proficiency-modal #background-ability-bonuses {
+    padding: 0.55rem;
+}
+
+#proficiency-modal #background-ability-bonuses h2 {
+    color: var(--guide-red) !important;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+}
+
+#proficiency-modal #background-ability-bonuses p,
+#proficiency-modal #background-ability-bonuses label {
+    color: #f0efed !important;
+    font-size: 0.65rem;
+}
+
+#proficiency-modal #background-ability-bonuses .form-select {
+    min-height: 1.5rem;
+    padding: 0.12rem 1.5rem 0.12rem 0.35rem;
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background-color: #050505;
+    color: #f0efed;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.65rem;
+}
+
+#proficiency-modal #choice-status {
+    color: #b7b7b7 !important;
+    font-size: 0.65rem;
+}
+
+#point-buy-page {
+    --ability-control-size: 1.1rem;
+    --ability-control-gap: 0.12rem;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow-y: auto !important;
+    padding-top: 1rem !important;
+}
+
+#point-buy-page > header,
+#point-buy-page > #standard-array-scores,
+#point-buy-page > #ability-scores,
+#point-buy-page > #point-buy-status,
+#point-buy-page > div:last-child {
+    width: min(100%, 22.5rem);
+    margin-right: auto;
+    margin-left: auto;
+}
+
+#point-buy-page > header {
+    margin-bottom: 0.25rem !important;
+}
+
+#point-buy-page > header h1 {
+    font-size: 0.85rem;
+}
+
+#point-buy-page > header .fs-5 {
+    color: #f0efed;
+    font-size: 1.1rem !important;
+}
+
+#point-buy-page .btn-outline-primary {
+    border-color: var(--guide-red) !important;
+    color: var(--guide-red) !important;
+}
+
+#point-buy-page .btn-check:checked + .btn-outline-primary,
+#point-buy-page .btn-outline-primary:hover {
+    background: var(--guide-red) !important;
+    color: #f0efed !important;
+}
+
+#point-buy-page #ability-scores {
+    min-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0.55rem;
+    align-content: center;
+    border: 1px solid #f0efed;
+    border-radius: 0.75rem;
+    background: #020202;
+}
+
+#point-buy-page .ability-score-column {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+}
+
+#point-buy-page .ability-score-card {
+    min-height: 0;
+    padding: 0.25rem 0.1rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #f0efed;
+}
+
+#point-buy-page .ability-score-display {
+    min-height: 0;
+}
+
+#point-buy-page .ability-score-abbreviation {
+    color: var(--guide-red) !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+}
+
+#point-buy-page .ability-score-value {
+    width: calc(3 * var(--ability-control-size) + 2 * var(--ability-control-gap));
+    height: 3.2rem;
+    border-radius: 0.55rem;
+    background: #c5d5d1;
+    color: #171a19;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+}
+
+#point-buy-page .ability-score-value select {
+    background: #c5d5d1;
+    color: #171a19;
+}
+
+#point-buy-page .ability-score-modifier {
+    top: 0.15rem;
+    right: 0.2rem;
+    color: #171a19;
+    font-size: 0.55rem;
+}
+
+#point-buy-page .ability-score-number.background-bonus-one,
+#point-buy-page .ability-score-number.background-bonus-two {
+    color: #171a19 !important;
+}
+
+#point-buy-page .ability-score-controls {
+    gap: var(--ability-control-gap);
+    padding-top: 0.12rem;
+}
+
+#point-buy-page .ability-score-controls .btn {
+    width: var(--ability-control-size);
+    height: var(--ability-control-size);
+    border: 0;
+    border-radius: 50%;
+    background: #b9d1cb;
+    color: #171a19;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.7rem;
     font-weight: 700;
 }
 
-.choice-area {
-    margin-top: 1.6rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+#point-buy-page .ability-score-controls .btn:nth-child(2) {
+    color: var(--guide-red);
 }
 
-.choice-heading {
-    margin-bottom: 0.7rem;
+#point-buy-page .ability-score-controls .btn:disabled {
+    background: #b9d1cb;
+    color: #171a19;
+    opacity: 0.6;
 }
 
-.muted-copy {
-    color: var(--muted);
-    font-size: 0.88rem;
-    line-height: 1.55;
+#point-buy-page #point-buy-status {
+    color: #b7b7b7 !important;
+    font-size: 0.65rem;
 }
 
-.choice-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 0.8rem;
-    margin-top: 1rem;
+#point-buy-page > div:last-child {
+    justify-content: center !important;
+    gap: 0.35rem;
+    margin-top: 0.25rem !important;
 }
 
-.choice-card {
+#point-buy-page > div:last-child .btn {
+    padding: 0.1rem 0.4rem;
+    font-size: 0.65rem;
+}
+
+#point-buy-page > #points-remaining {
+    color: #f0efed !important;
+}
+
+#point-buy-info .modal-dialog {
+    width: min(20rem, calc(100vw - 1rem));
+    max-width: min(20rem, calc(100vw - 1rem));
+}
+
+#point-buy-info .modal-body {
+    color: #f0efed;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.7rem;
+}
+
+#point-buy-info .modal-body h3 {
+    color: var(--guide-red);
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: 0.95rem !important;
+}
+
+#section-info-modal .modal-content,
+#point-buy-info .modal-content,
+#selection-modal .modal-content,
+#species-lineage-modal .modal-content {
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #020202;
+    color: #f0efed;
+}
+
+#section-info-modal .modal-title,
+#point-buy-info .modal-title,
+#selection-modal .modal-title,
+#species-lineage-modal .modal-title {
+    color: #f0efed !important;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+}
+
+#selection-options .choice-option,
+#species-lineage-options .choice-option {
+    border: 1px solid #d5d5d5;
+    border-radius: 0;
+    background: #020202;
+    color: #f0efed;
+}
+
+#selection-options .choice-option h3,
+#species-lineage-options .choice-option h3,
+#selection-options details summary,
+#species-lineage-options details summary {
+    color: var(--guide-red);
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+}
+
+#selection-options .btn-primary,
+#selection-modal .btn-primary,
+#species-lineage-modal .btn-primary,
+#point-buy-info .btn-primary {
+    border: 1px solid var(--guide-red);
+    background: transparent;
+    color: var(--guide-red);
+}
+
+@media (max-width: 575.98px) {
+    #character-page > section {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+
+    #character-page > section > [class*="col-"] {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+        padding-right: 0.2rem;
+        padding-left: 0.2rem;
+    }
+
+    #proficiency-modal #choice-groups > [class*="col-"] {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+        padding-right: 0.2rem;
+        padding-left: 0.2rem;
+    }
+
+    #proficiency-modal #choice-groups fieldset {
+        padding: 0.35rem;
+    }
+
+    #proficiency-modal #choice-groups legend {
+        font-size: 0.72rem !important;
+    }
+
+    #proficiency-modal #choice-groups .form-check {
+        font-size: 0.62rem;
+    }
+
+    #point-buy-page {
+        --ability-control-size: 1rem;
+        --ability-control-gap: 0.1rem;
+    }
+
+    #point-buy-page #ability-scores {
+        padding: 0.35rem;
+    }
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-01]
+   Intent: Expand the choice screen across the viewport and give each proficiency source an equal-sized panel. */
+#character-page {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100%;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 0;
+    padding: clamp(0.75rem, 2.5vw, 2.5rem) !important;
+    overflow: hidden !important;
+}
+
+#character-page.d-none {
+    display: none !important;
+}
+
+#character-page > section {
+    flex: initial;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+#character-page > section > [class*="col-"] {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+    height: 100%;
+    padding-right: clamp(0.25rem, 1vw, 0.75rem);
+    padding-left: clamp(0.25rem, 1vw, 0.75rem);
+}
+
+#character-page .choice-card {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+#character-page .choice-card-heading {
+    padding: clamp(0.65rem, 1.5vw, 1.25rem) clamp(0.5rem, 1.5vw, 1.25rem) 0.25rem;
+}
+
+#character-page .choice-card-heading .card-title {
+    font-size: clamp(1.1rem, 2.3vw, 2rem);
+}
+
+#character-page .choice-image-space {
+    min-height: 0;
+    margin: 0.5rem clamp(0.5rem, 1.5vw, 1.25rem);
+    font-size: clamp(0.75rem, 1.4vw, 1.1rem);
+}
+
+#character-page .choice-card-footer {
+    flex: 0 0 auto;
+    max-height: none;
+    padding: clamp(0.5rem, 1.5vw, 1.25rem);
+    overflow: visible;
+}
+
+#character-page .choice-control-panel {
+    gap: 0.5rem 0.75rem !important;
+}
+
+#character-page .choice-control-panel > div:first-child .btn {
+    padding: 0.35rem 0.75rem;
+    font-size: clamp(0.8rem, 1.4vw, 1rem);
+}
+
+#character-page .choice-control-panel .text-body-secondary {
+    display: block !important;
+    margin-top: 0.4rem !important;
+    color: #b7b7b7 !important;
+    font-size: clamp(0.75rem, 1.3vw, 1rem);
+    overflow-wrap: anywhere;
+}
+
+#character-page .choice-control-panel [data-choice-info],
+#character-page .choice-control-panel .btn-link {
+    font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+}
+
+#character-page .choice-control-panel .choice-icon-button {
+    width: clamp(1.75rem, 3.5vw, 2.5rem);
+    height: clamp(1.75rem, 3.5vw, 2.5rem);
+    padding: 0.25rem;
+}
+
+#character-page .species-info-controls {
+    grid-column: 1;
+}
+
+#character-page .species-lineage-slot {
+    position: static;
+    margin-top: 0.35rem;
+}
+
+#character-page .species-lineage-button {
+    max-width: 100%;
+    padding: 0.25rem 0.4rem;
+    font-size: clamp(0.7rem, 1.15vw, 0.9rem);
+    line-height: 1.25;
+}
+
+#character-page .species-lineage-button:disabled {
+    opacity: 1;
+}
+
+#character-page > .d-flex:last-child {
+    flex: 0 0 auto;
+    justify-content: center !important;
+    padding-top: 0.75rem !important;
+}
+
+#character-page > .d-flex:last-child > .d-flex {
+    margin: 0 !important;
+}
+
+#character-page > .d-flex:last-child .btn {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+#character-page > .d-flex:last-child > button[data-guide-info] {
+    right: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+#choice-groups > [class*="col-"] {
+    display: flex;
+    min-width: 0;
+}
+
+#choice-groups .proficiency-source-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: clamp(16rem, 42vh, 25rem);
+    min-height: 16rem;
+    padding: clamp(0.5rem, 1.2vw, 1rem);
+    border: 1px solid #d5d5d5;
+    background: #020202;
+    color: #f0efed;
+}
+
+#choice-groups .proficiency-source-panel > h3 {
+    flex: 0 0 auto;
+    margin: 0 0 0.5rem;
+    color: var(--guide-red);
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    font-weight: 400;
+}
+
+#choice-groups .proficiency-source-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-color: #aaa #111;
+    scrollbar-width: thin;
+}
+
+#choice-groups .granted-proficiencies-heading {
+    margin: 0.25rem 0 0.35rem;
+    color: #b9d1cb;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(0.75rem, 1.15vw, 0.9rem);
+    font-weight: 700;
+}
+
+#choice-groups .granted-proficiencies-list {
+    margin: 0 0 0.35rem;
+    color: #f0efed;
+    font-size: clamp(0.72rem, 1.1vw, 0.88rem);
+}
+
+#choice-groups .proficiency-choice-group {
     min-width: 0;
     margin: 0;
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fcfbf6;
+    padding: 0.55rem 0;
+    border: 0;
+    border-top: 1px solid rgb(240 239 237 / 25%);
 }
 
-.choice-card legend {
-    padding: 0 0.25rem;
-    color: var(--green-dark);
-    font-weight: 750;
-}
-
-.choice-description {
-    margin: 0.25rem 0 0.7rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-    line-height: 1.45;
-}
-
-.checkbox-option {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 36px;
-    color: var(--ink);
-    cursor: pointer;
-    font-size: 0.9rem;
-}
-
-.checkbox-option input {
-    width: 1rem;
-    height: 1rem;
+#choice-groups .proficiency-choice-group legend {
+    float: none;
+    width: auto;
     margin: 0;
-    accent-color: var(--green);
+    padding: 0 0 0.25rem;
+    color: #f0efed;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(0.75rem, 1.2vw, 0.95rem);
 }
 
-.checkbox-option input:disabled {
-    cursor: not-allowed;
+#choice-groups .proficiency-choice-group > p {
+    margin-bottom: 0.4rem;
+    color: #b7b7b7 !important;
+    font-size: clamp(0.7rem, 1.1vw, 0.85rem);
 }
 
-.ledger-panel > .muted-copy {
-    max-width: 700px;
-    margin: -0.4rem 0 1.25rem;
+#choice-groups .proficiency-choice-group .form-check {
+    min-height: 1.4rem;
+    padding: 0.2rem 0 0.2rem 1.35rem;
+    border-top: 1px solid rgb(240 239 237 / 18%);
+    color: #f0efed;
+    font-size: clamp(0.72rem, 1.15vw, 0.9rem);
 }
 
-.results-grid {
+#choice-groups .proficiency-choice-group .form-check-input {
+    width: 0.85rem;
+    height: 0.85rem;
+    margin-top: 0.2rem;
+}
+
+#choice-groups .proficiency-empty-message {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
-    gap: 0.8rem;
+    min-height: 100%;
+    margin: 0;
+    place-items: center;
+    color: #b7b7b7;
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
+    text-align: center;
 }
 
-.result-category {
-    padding: 1rem;
-    border-radius: 12px;
-    background: #f2f5ef;
+#proficiency-modal #background-ability-bonuses:not(.d-none) {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d5d5d5;
+    background: #020202;
 }
 
-.result-category h3 {
-    margin-bottom: 0.7rem;
-    color: var(--green-dark);
-    font-size: 0.9rem;
+@media (max-width: 767.98px) {
+    #character-page {
+        height: 100dvh !important;
+        min-height: 0;
+        overflow: hidden !important;
+    }
+
+    #character-page > section {
+        flex-wrap: nowrap;
+        overflow: hidden;
+    }
+
+    #character-page > section > [class*="col-"] {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+        height: 100%;
+    }
 }
 
-.result-category ul {
-    display: grid;
-    gap: 0.65rem;
+@media (max-width: 575.98px) {
+    #character-page .species-lineage-button {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-01]
+   Intent: Make point buy a full-viewport workspace and expose both score methods without opening the rules dialog. */
+#point-buy-page {
+    display: grid !important;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    gap: clamp(0.35rem, 1.2vh, 0.9rem);
+    width: 100%;
+    max-width: none;
+    height: 100dvh !important;
+    min-height: 0;
+    padding: clamp(0.75rem, 2.5vw, 2rem) !important;
+    overflow: hidden !important;
+    --ability-control-size: clamp(2rem, 4vw, 3.25rem);
+    --ability-control-gap: clamp(0.25rem, 0.8vw, 0.65rem);
+}
+
+#point-buy-page.d-none {
+    display: none !important;
+}
+
+#point-buy-page > header {
+    display: grid !important;
+    grid-template-columns: minmax(6rem, 1fr) minmax(12rem, auto) minmax(9rem, 1fr);
+    align-items: center;
+    width: 100%;
+    gap: clamp(0.5rem, 2vw, 2rem) !important;
+    margin: 0 !important;
+}
+
+#point-buy-page > header h1 {
+    font-size: clamp(1.25rem, 2.8vw, 2.25rem);
+}
+
+#point-buy-page .ability-score-method-selector {
     margin: 0;
     padding: 0;
-    list-style: none;
+    border: 0;
+    text-align: center;
 }
 
-.result-category li {
+#point-buy-page .ability-score-method-selector legend {
+    float: none;
+    width: auto;
+    margin: 0 0 0.25rem;
+    color: #b7b7b7 !important;
+    font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+}
+
+#point-buy-page .ability-score-method-selector .btn {
+    padding: clamp(0.3rem, 0.7vw, 0.55rem) clamp(0.55rem, 1.1vw, 1rem);
+    font-size: clamp(0.75rem, 1.3vw, 1rem);
+}
+
+#point-buy-page > header > .d-flex {
+    justify-self: end;
+}
+
+#point-buy-page > header .fs-5 {
+    font-size: clamp(1rem, 2.1vw, 1.75rem) !important;
+}
+
+#point-buy-page #point-buy-info-button {
+    width: clamp(1.5rem, 2.6vw, 2rem);
+    height: clamp(1.5rem, 2.6vw, 2rem);
+    font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+}
+
+#point-buy-page > #score-method-description {
+    width: 100%;
+    margin: 0;
+    color: #b7b7b7 !important;
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
+}
+
+#point-buy-page > #standard-array-scores {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    margin: 0;
+}
+
+#point-buy-page > #standard-array-scores.d-none {
+    display: none !important;
+}
+
+#point-buy-page:has(> #standard-array-scores:not(.d-none)) {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+}
+
+#point-buy-page .standard-array-score {
     display: grid;
-    gap: 0.12rem;
-}
-
-.proficiency-name {
-    color: var(--ink);
-    font-size: 0.88rem;
+    width: clamp(2.5rem, 6vw, 5rem);
+    height: clamp(2.5rem, 6vw, 5rem);
+    place-items: center;
+    border: 1px solid #b9d1cb;
+    border-radius: 0.5rem;
+    background: #b9d1cb;
+    color: #171a19;
+    font-size: clamp(1rem, 2.3vw, 1.75rem);
     font-weight: 700;
 }
 
-.proficiency-source {
-    color: var(--muted);
-    font-size: 0.72rem;
-    line-height: 1.4;
-}
-
-.empty-state {
-    grid-column: 1 / -1;
+#point-buy-page > #ability-scores {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-content: stretch;
     margin: 0;
-    padding: 1.25rem;
-    border: 1px dashed #cbd2c8;
-    border-radius: 11px;
-    color: var(--muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
-    text-align: center;
+    padding: clamp(0.5rem, 1.5vw, 1.25rem);
+    border: 1px solid #f0efed;
+    border-radius: 0.75rem;
+    background: #020202;
 }
 
-.page-footer {
-    padding: 1.5rem 0 0;
-    color: var(--muted);
-    font-size: 0.78rem;
-    line-height: 1.55;
-    text-align: center;
+#point-buy-page .ability-score-column {
+    display: flex;
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+    height: 50%;
+    padding: clamp(0.3rem, 1vw, 0.8rem);
 }
 
-.page-footer p {
+#point-buy-page .ability-score-card {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(0.5rem, 1.5vw, 1.5rem);
+    padding: clamp(0.5rem, 1.5vw, 1.25rem);
+    border: 1px solid rgb(240 239 237 / 25%);
+    border-radius: 0.5rem;
+    background: #050505;
+}
+
+#point-buy-page .ability-score-display {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.5rem, 2vw, 2rem);
+}
+
+#point-buy-page .ability-score-abbreviation {
+    font-size: clamp(1rem, 2.5vw, 2rem);
+}
+
+#point-buy-page .ability-score-value {
+    width: clamp(4rem, 8vh, 6rem);
+    height: clamp(4rem, 8vh, 6rem);
+    border-radius: 0.75rem;
+    font-size: clamp(2rem, 5vh, 3.25rem);
+}
+
+#point-buy-page .ability-score-modifier {
+    top: 0.3rem;
+    right: 0.4rem;
+    font-size: clamp(0.7rem, 1.3vw, 1rem);
+}
+
+#point-buy-page .ability-score-controls {
+    justify-content: center;
+    gap: var(--ability-control-gap);
+    padding-top: 0;
+}
+
+#point-buy-page .ability-score-controls .btn {
+    width: var(--ability-control-size);
+    height: var(--ability-control-size);
+    font-size: clamp(1rem, 2vw, 1.5rem);
+}
+
+#point-buy-page #point-buy-status {
+    width: 100%;
+    min-height: 1.25rem;
     margin: 0;
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
 }
 
-@media (max-width: 680px) {
-    .page-shell {
-        width: min(100% - 1.25rem, 560px);
-        padding-top: 2.5rem;
+#point-buy-page > div:last-child {
+    width: 100%;
+    justify-content: space-between !important;
+    gap: 1rem;
+    margin: 0 !important;
+}
+
+#point-buy-page > div:last-child .btn {
+    padding: 0.4rem 1rem;
+    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+}
+
+@media (max-width: 767.98px) {
+    #point-buy-page {
+        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+        --ability-control-size: clamp(1.75rem, 7vw, 2.5rem);
     }
 
-    .selection-grid {
-        grid-template-columns: 1fr;
-        gap: 0.8rem;
+    #point-buy-page > header {
+        grid-template-columns: 1fr auto;
     }
 
-    .section-heading {
-        align-items: center;
+    #point-buy-page .ability-score-method-selector {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        text-align: left;
+    }
+
+    #point-buy-page > header > .d-flex {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    #point-buy-page .ability-score-column {
+        height: 50%;
+        padding: 0.2rem;
+    }
+
+    #point-buy-page .ability-score-card {
+        padding: 0.25rem;
+    }
+
+    #point-buy-page .ability-score-display {
+        flex-direction: column;
+        gap: 0.25rem;
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .builder-panel,
-    .ledger-panel {
-        animation: arrive 360ms ease-out both;
+@media (max-width: 420px) {
+    #point-buy-page {
+        --ability-control-size: 1.5rem;
+        --ability-control-gap: 0.2rem;
     }
 
-    .ledger-panel {
-        animation-delay: 80ms;
+    #point-buy-page .ability-score-value {
+        width: clamp(3rem, 8vh, 4rem);
+        height: clamp(3rem, 8vh, 4rem);
+        font-size: clamp(1.5rem, 7vw, 2rem);
+    }
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-01]
+   Intent: Equalize choice-card image areas, hide lineage until species selection, and keep score controls within their tiles. */
+#character-page .choice-card-footer {
+    flex: 0 0 9.5rem;
+    height: 9.5rem;
+    padding-bottom: calc(clamp(0.5rem, 1.5vw, 1.25rem) + 0.25rem);
+}
+
+#character-page .choice-image-space {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+#character-page .species-lineage-button[hidden] {
+    display: none !important;
+}
+
+#character-page .choice-control-panel .choice-icon-button {
+    border-color: #fff;
+    background: #000;
+}
+
+#character-page .choice-control-panel .choice-icon-button img {
+    filter: brightness(0) invert(1);
+}
+
+#point-buy-page > #standard-array-scores {
+    min-width: 0;
+    gap: clamp(0.25rem, 1vw, 0.75rem);
+    padding-inline: 0.25rem;
+}
+
+#point-buy-page .standard-array-score {
+    flex: 0 1 auto;
+    width: clamp(2rem, 4vw, 3.25rem);
+    height: clamp(2rem, 4vw, 3.25rem);
+    font-size: clamp(0.9rem, 1.7vw, 1.25rem);
+}
+
+#point-buy-page .ability-score-controls {
+    width: min(100%, calc(3 * var(--ability-control-size) + 2 * var(--ability-control-gap)));
+    margin-inline: auto;
+}
+
+#point-buy-page .ability-score-controls .btn {
+    flex: 0 1 var(--ability-control-size);
+    min-width: 0;
+    padding: 0;
+    font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+}
+
+#point-buy-page.standard-array-mode .ability-score-controls {
+    width: 1.5rem;
+}
+
+#point-buy-page.standard-array-mode .ability-score-controls .btn {
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+@media (max-width: 420px) {
+    #point-buy-page {
+        --ability-control-size: 0.85rem;
+        --ability-control-gap: 0.1rem;
     }
 
-    @keyframes arrive {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
+    #point-buy-page.standard-array-mode .ability-score-controls,
+    #point-buy-page.standard-array-mode .ability-score-controls .btn {
+        width: 1.25rem;
+    }
 
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    #point-buy-page.standard-array-mode .ability-score-controls .btn {
+        flex-basis: 1.25rem;
+        height: 1.25rem;
+    }
+}
+
+@media (min-width: 420.01px) and (max-width: 767.98px) {
+    #point-buy-page {
+        --ability-control-size: clamp(0.85rem, 3.4vw, 1.1rem);
+        --ability-control-gap: 0.1rem;
     }
 }

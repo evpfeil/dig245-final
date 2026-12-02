@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#000000">
     <title>Character Creator | 2024 D&amp;D</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Pair the restored Georgia body font with a Gothic blackletter heading face. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
     <!-- [AI-Assisted: Copilot SDK | 2026-11-06] Intent: Keep choice controls and the continue button visible while details scroll independently. -->
     <style>
         html,
@@ -15,8 +19,7 @@
         }
 
         #point-buy-page,
-        #backstory-page,
-        #character-sheet-page {
+        #backstory-page {
             height: 100vh;
             height: 100dvh;
             min-height: 0;
@@ -42,51 +45,10 @@
             color: #adb5bd !important;
         }
 
-        /* [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Style the 2024 background bonus choices and distinguish boosted scores. */
-        #proficiency-modal #background-ability-bonuses {
-            margin-bottom: 1rem;
-            padding: clamp(0.75rem, 2vw, 1.25rem);
-            border: 1px solid #f8f9fa;
-            border-radius: 0.75rem;
-            background: #000;
-            color: #f8f9fa;
-        }
-
-        #proficiency-modal #background-ability-bonuses .text-body-secondary {
-            color: #adb5bd !important;
-        }
-
-        #proficiency-modal .background-bonus-select {
-            border-color: #f8f9fa;
-            background-color: #fff;
-            color: #000;
-        }
-
-        /* [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Give proficiency choices the same crisp black-and-white visual system as the builder. */
-        #proficiency-modal .modal-content {
-            max-height: calc(100dvh - 1.5rem);
-            border: 1px solid #f8f9fa;
-            border-radius: 1rem;
-            background: #000;
-            color: #f8f9fa;
-            box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
-        }
-
         /* [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Extend the monochrome theme across dialogs and the remaining character workflow screens. */
         #selection-modal .modal-content,
         #species-lineage-modal .modal-content,
         #point-buy-info .modal-content,
-        #level-up-modal .modal-content,
-        #level-down-modal .modal-content {
-            max-height: calc(100dvh - 1.5rem);
-            border: 1px solid #f8f9fa;
-            border-radius: 1rem;
-            background: #000;
-            color: #f8f9fa;
-            box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
-        }
-
-        #proficiency-modal .modal-dialog,
         #selection-modal .modal-dialog,
         #species-lineage-modal .modal-dialog,
         #point-buy-info .modal-dialog {
@@ -99,33 +61,12 @@
         #species-lineage-modal .modal-footer,
         #point-buy-info .modal-header,
         #point-buy-info .modal-footer,
-        #level-up-modal .modal-header,
-        #level-up-modal .modal-footer,
-        #level-down-modal .modal-header,
-        #level-down-modal .modal-footer {
-            border-color: #495057;
-            background: #000;
-            color: #f8f9fa;
-        }
-
         #selection-modal .modal-header .btn-close,
         #species-lineage-modal .modal-header .btn-close,
         #point-buy-info .modal-header .btn-close,
-        #level-up-modal .modal-header .btn-close,
-        #level-down-modal .modal-header .btn-close {
-            filter: invert(1) grayscale(1);
-        }
-
         #selection-modal .modal-body,
         #species-lineage-modal .modal-body,
         #point-buy-info .modal-body,
-        #level-up-modal .modal-body,
-        #level-down-modal .modal-body {
-            color: #f8f9fa;
-            scrollbar-color: #adb5bd #111;
-            scrollbar-width: thin;
-        }
-
         #selection-options .choice-option,
         #species-lineage-options .choice-option {
             padding: 1rem;
@@ -196,85 +137,6 @@
             background: #ced4da;
         }
 
-        #proficiency-modal .modal-header,
-        #proficiency-modal .modal-footer {
-            flex-shrink: 0;
-            border-color: #495057;
-            background: #000;
-            color: #f8f9fa;
-        }
-
-        #proficiency-modal .modal-header {
-            padding: 1.25rem 1.5rem;
-        }
-
-        #proficiency-modal .modal-header .btn-close {
-            filter: invert(1) grayscale(1);
-        }
-
-        #proficiency-modal .modal-body {
-            min-height: 0;
-            padding: 1.25rem 1.5rem;
-            color: #f8f9fa;
-            scrollbar-color: #adb5bd #111;
-            scrollbar-width: thin;
-        }
-
-        #proficiency-modal #choice-prompt,
-        #proficiency-modal #choice-status,
-        #proficiency-modal .text-body-secondary {
-            color: #adb5bd !important;
-        }
-
-        #proficiency-modal #choice-groups > [class*="col-"] {
-            min-width: 0;
-        }
-
-        #proficiency-modal #choice-groups fieldset {
-            height: 100%;
-            border-color: #6c757d !important;
-            border-radius: 0.75rem;
-            background: #080808;
-        }
-
-        #proficiency-modal #choice-groups legend {
-            color: #fff;
-            font-size: 0.95rem;
-            font-weight: 700;
-        }
-
-        #proficiency-modal #choice-groups .form-check {
-            padding: 0.45rem 0 0.45rem 1.75rem;
-            border-top: 1px solid #212529;
-        }
-
-        #proficiency-modal #choice-groups .form-check-input {
-            margin-top: 0.2rem;
-            border-color: #f8f9fa;
-            background-color: #000;
-            accent-color: #fff;
-        }
-
-        #proficiency-modal #choice-groups .form-check-input:checked {
-            border-color: #fff;
-            background-color: #fff;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-        }
-
-        #proficiency-modal #choice-groups .form-check-input:focus {
-            border-color: #fff;
-            box-shadow: 0 0 0 0.2rem rgb(255 255 255 / 25%);
-        }
-
-        #proficiency-modal #choice-groups .form-check-input:disabled + .form-check-label {
-            color: #6c757d;
-        }
-
-        #proficiency-modal .btn-outline-secondary {
-            border-color: #adb5bd;
-            color: #f8f9fa;
-        }
-
         #selection-modal .btn-outline-secondary,
         #point-buy-info .btn-outline-secondary {
             border-color: #adb5bd;
@@ -285,49 +147,6 @@
         #point-buy-info .btn-outline-secondary:hover:not(:disabled) {
             background: #f8f9fa;
             color: #000;
-        }
-
-        #proficiency-modal .btn-outline-secondary:hover:not(:disabled) {
-            background: #f8f9fa;
-            color: #000;
-        }
-
-        #proficiency-modal #finish-button {
-            border-color: #f8f9fa;
-            background: #f8f9fa;
-            color: #000;
-            font-weight: 700;
-        }
-
-        #proficiency-modal #finish-button:hover:not(:disabled) {
-            border-color: #ced4da;
-            background: #ced4da;
-        }
-
-        #proficiency-modal #finish-button:disabled {
-            border-color: #495057;
-            background: #343a40;
-            color: #adb5bd;
-        }
-
-        @media (max-width: 575.98px) {
-            #proficiency-modal .modal-header,
-            #proficiency-modal .modal-body {
-                padding: 1rem;
-            }
-
-            #proficiency-modal #background-ability-bonuses .row > [class*="col-"] {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-
-            #proficiency-modal .modal-footer {
-                gap: 0.5rem;
-            }
-
-            #proficiency-modal #choice-status {
-                flex: 1 0 100%;
-            }
         }
 
         #point-buy-page .ability-score-number.background-bonus-one {
@@ -682,11 +501,6 @@
             line-height: 1.2;
         }
 
-        #character-page .species-lineage-button.is-unavailable {
-            visibility: hidden;
-            pointer-events: none;
-        }
-
         #character-page .choice-control-panel .choice-icon-button {
             display: grid;
             width: 2.75rem;
@@ -759,8 +573,7 @@
             margin-top: 0.5rem;
         }
 
-        #backstory-page,
-        #character-sheet-page {
+        #backstory-page {
             background: #000;
             color: #f8f9fa;
         }
@@ -768,11 +581,7 @@
         #backstory-page h1,
         #backstory-page h2,
         #backstory-page label,
-        #backstory-page .form-check-label,
-        #character-sheet-page h1,
-        #character-sheet-page h2,
-        #character-sheet-page h3,
-        #character-sheet-page .text-body-secondary {
+        #backstory-page .form-check-label {
             color: #f8f9fa !important;
         }
 
@@ -781,9 +590,7 @@
             color: #adb5bd !important;
         }
 
-        #backstory-page .card,
-        #character-sheet-page .character-sheet-banner,
-        #character-sheet-page .character-sheet-panel {
+        #backstory-page .card {
             border: 1px solid #f8f9fa;
             border-radius: 0.85rem;
             background: #050505;
@@ -791,8 +598,7 @@
             box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 30%);
         }
 
-        #backstory-page .card-body,
-        #character-sheet-page .character-sheet-panel .card-body {
+        #backstory-page .card-body {
             padding: clamp(1rem, 2vw, 1.5rem);
         }
 
@@ -830,102 +636,26 @@
             box-shadow: 0 0 0 0.2rem rgb(255 255 255 / 25%);
         }
 
-        #backstory-page .btn-primary,
-        #character-sheet-page .btn-primary {
+        #backstory-page .btn-primary {
             border-color: #f8f9fa;
             background: #f8f9fa;
             color: #000;
             font-weight: 700;
         }
 
-        #backstory-page .btn-primary:hover:not(:disabled),
-        #character-sheet-page .btn-primary:hover:not(:disabled) {
+        #backstory-page .btn-primary:hover:not(:disabled) {
             border-color: #ced4da;
             background: #ced4da;
         }
 
-        #backstory-page .btn-outline-secondary,
-        #character-sheet-page .btn-outline-secondary {
+        #backstory-page .btn-outline-secondary {
             border-color: #adb5bd;
             color: #f8f9fa;
         }
 
-        #backstory-page .btn-outline-secondary:hover:not(:disabled),
-        #character-sheet-page .btn-outline-secondary:hover:not(:disabled) {
+        #backstory-page .btn-outline-secondary:hover:not(:disabled) {
             background: #f8f9fa;
             color: #000;
-        }
-
-        .character-sheet-banner {
-            padding: clamp(1rem, 3vw, 1.5rem);
-        }
-
-        #sheet-character-name {
-            font-size: clamp(1.8rem, 4vw, 2.75rem);
-            font-weight: 700;
-        }
-
-        #sheet-character-summary {
-            font-size: 1rem;
-        }
-
-        .character-sheet-panel {
-            height: 100%;
-        }
-
-        .character-sheet-panel .card-title {
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid #6c757d;
-            font-weight: 700;
-        }
-
-        .sheet-combat-stat {
-            height: 100%;
-            padding: 0.75rem;
-            border: 1px solid #6c757d;
-            border-radius: 0.5rem;
-            background: #111;
-            color: #f8f9fa;
-        }
-
-        .sheet-combat-stat .h5 {
-            color: #fff;
-            font-size: 1.35rem;
-        }
-
-        /* [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Make armor recommendation and rules easy to scan on the final sheet. */
-        .sheet-armor-guidance {
-            padding: 0.85rem;
-            border: 1px solid #6c757d;
-            border-radius: 0.65rem;
-            background: #111;
-            color: #f8f9fa;
-        }
-
-        .sheet-armor-guidance h3 {
-            color: #fff;
-        }
-
-        /* [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Give class advancement its own clear panel on the final sheet. */
-        .sheet-level-up {
-            padding: 0.85rem;
-            border: 1px solid #6c757d;
-            border-radius: 0.65rem;
-            background: #111;
-            color: #f8f9fa;
-        }
-
-        .sheet-level-up h3 {
-            color: #fff;
-        }
-
-        .sheet-skill-list {
-            columns: 2 12rem;
-            column-gap: 1.5rem;
-        }
-
-        .sheet-skill-list li {
-            break-inside: avoid;
         }
 
         @media (min-width: 768px) {
@@ -955,70 +685,19 @@
             }
         }
 
-        @media print {
-            html,
-            body {
-                height: auto;
-                overflow: visible;
-            }
-
-            body > main:not(#character-sheet-page),
-            #character-sheet-page > header button,
-            #character-sheet-page > div:last-child {
-                display: none !important;
-            }
-
-            #character-sheet-page {
-                display: block !important;
-                height: auto;
-                overflow: visible;
-                padding: 0 !important;
-            }
-
-            #character-sheet-content .card {
-                break-inside: avoid;
-            }
-
-            #character-sheet-page {
-                background: #fff;
-                color: #111;
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-            }
-
-            .character-sheet-banner,
-            .character-sheet-panel,
-            .sheet-combat-stat,
-            .sheet-armor-guidance,
-            .sheet-level-up {
-                border-color: #555 !important;
-                background: #fff !important;
-                color: #111 !important;
-                box-shadow: none;
-            }
-
-            #character-sheet-page h1,
-            #character-sheet-page h2,
-            #character-sheet-page h3,
-            #character-sheet-page .text-body-secondary,
-            .sheet-combat-stat .h5,
-            .sheet-armor-guidance h3 {
-                color: #111 !important;
-            }
-        }
     </style>
+    <link href="assets/css/styles.css" rel="stylesheet">
 </head>
 
 <body>
     <main id="character-page" class="container-fluid min-vh-100 d-flex flex-column p-3 p-lg-4">
-        <header class="text-center mb-2">
-            <p class="text-uppercase fw-semibold mb-1">A character creation tool · 2024 rules</p>
-            <h1 class="h2 mb-1">Build your character</h1>
+        <header class="d-flex justify-content-between align-items-center gap-3 mb-2">
+            <h1 class="h2 mb-0">Choosing</h1>
         </header>
 
-        <!-- [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Keep choice headings above reserved artwork space and place selection controls and expandable details at each card's bottom. -->
+        <!-- [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Use the full viewport for three character choices and keep each selection, image placeholder, and lineage prompt visible. -->
         <section class="row g-3 flex-grow-1 align-items-stretch" aria-label="Character choices">
-            <div class="col-12 col-md-4 d-flex">
+            <div class="col-4 d-flex">
                 <article class="card choice-card flex-fill">
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Species</h2>
@@ -1030,13 +709,13 @@
                         </select>
                         <div class="choice-control-panel d-flex flex-column gap-2">
                             <div class="min-w-0">
-                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="species" disabled>Select species</button>
+                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="species" disabled>Change</button>
                                 <span id="species-selected-name" class="d-block small mt-1 text-body-secondary">No species selected</span>
                             </div>
                             <div class="species-info-controls">
-                                <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="species" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View info</button>
+                                <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="species" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View Info</button>
                                 <div class="species-lineage-slot">
-                                    <button id="species-lineage-button" class="btn btn-outline-light btn-sm align-self-start species-lineage-button is-unavailable" type="button" aria-hidden="true" disabled>Choose lineage</button>
+                                    <button id="species-lineage-button" class="btn btn-outline-light btn-sm align-self-start species-lineage-button" type="button" aria-hidden="true" hidden disabled>Choose lineage</button>
                                 </div>
                             </div>
                             <div class="choice-icon-group d-flex flex-column gap-1" role="group" aria-label="Randomize species">
@@ -1049,7 +728,7 @@
                 </article>
             </div>
 
-            <div class="col-12 col-md-4 d-flex">
+            <div class="col-4 d-flex">
                 <article class="card choice-card flex-fill">
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Class</h2>
@@ -1061,10 +740,10 @@
                         </select>
                         <div class="choice-control-panel d-flex flex-column gap-2">
                             <div class="min-w-0">
-                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="class" disabled>Select class</button>
+                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="class" disabled>Change</button>
                                 <span id="class-selected-name" class="d-block small mt-1 text-body-secondary">No class selected</span>
                             </div>
-                            <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="class" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View info</button>
+                            <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="class" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View Info</button>
                             <div class="choice-icon-group d-flex flex-column gap-1" role="group" aria-label="Randomize class">
                                 <button class="btn btn-outline-light rounded-circle choice-icon-button" id="class-random" type="button" aria-label="Randomize class" disabled>
                                     <img src="random.png" alt="">
@@ -1075,7 +754,7 @@
                 </article>
             </div>
 
-            <div class="col-12 col-md-4 d-flex">
+            <div class="col-4 d-flex">
                 <article class="card choice-card flex-fill">
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Background</h2>
@@ -1087,10 +766,10 @@
                         </select>
                         <div class="choice-control-panel d-flex flex-column gap-2">
                             <div class="min-w-0">
-                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="background" disabled>Select background</button>
+                                <button class="btn btn-outline-light btn-sm" type="button" data-open-choice="background" disabled>Change</button>
                                 <span id="background-selected-name" class="d-block small mt-1 text-body-secondary">No background selected</span>
                             </div>
-                            <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="background" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View info</button>
+                            <button class="btn btn-link link-light align-self-start p-0" type="button" data-choice-info="background" aria-haspopup="dialog" aria-expanded="false" aria-controls="choice-info-tooltip" disabled>View Info</button>
                             <div class="choice-icon-group d-flex flex-column gap-1" role="group" aria-label="Randomize background">
                                 <button class="btn btn-outline-light rounded-circle choice-icon-button" id="background-random" type="button" aria-label="Randomize background" disabled>
                                     <img src="random.png" alt="">
@@ -1102,10 +781,13 @@
             </div>
         </section>
 
-        <div class="d-flex justify-content-center pt-3">
-            <button id="next-button" class="btn btn-secondary btn-lg" type="button" disabled>
-                Next: Choose proficiencies
-            </button>
+        <div class="d-flex justify-content-between align-items-center pt-3">
+            <div class="d-flex justify-content-center gap-2 mx-auto">
+                <button id="next-button" class="btn btn-secondary" type="button" aria-label="Next: Choose proficiencies" disabled>
+                    Next
+                </button>
+            </div>
+            <button class="btn btn-outline-light rounded-circle" type="button" data-guide-info="Character choices" aria-label="About character choices">i</button>
         </div>
     </main>
 
@@ -1149,59 +831,122 @@
         </div>
     </div>
 
-    <main id="point-buy-page" class="container-fluid min-vh-100 d-none flex-column p-3 p-lg-4">
-        <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div>
-                <p class="text-uppercase fw-semibold mb-1">Character creation · Step 2</p>
-                <h1 class="h2 mb-0">Ability scores</h1>
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Present proficiency choices and fixed class grants in one review modal. -->
+    <div class="modal fade" id="proficiency-modal" tabindex="-1" aria-labelledby="review-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <p class="text-uppercase fw-semibold mb-1">Character creation · Step 2</p>
+                        <h2 id="review-modal-title" class="modal-title fs-4">Choose proficiencies</h2>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-outline-light rounded-circle" type="button" data-guide-info="Proficiency choices" aria-label="About proficiency choices">i</button>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <section id="proficiency-page" aria-label="Proficiency choices">
+                        <p id="choice-prompt" class="text-body-secondary">Your class, background, and species may grant proficiency choices.</p>
+                        <div id="choice-groups" class="row g-3">
+                            <div class="col-4">
+                                <section class="proficiency-source-panel" aria-labelledby="species-proficiency-title">
+                                    <h3 id="species-proficiency-title">Species</h3>
+                                    <div id="species-choice-groups" class="proficiency-source-content"></div>
+                                </section>
+                            </div>
+                            <div class="col-4">
+                                <section class="proficiency-source-panel" aria-labelledby="class-proficiency-title">
+                                    <h3 id="class-proficiency-title">Class</h3>
+                                    <div id="class-choice-groups" class="proficiency-source-content"></div>
+                                    <section id="saving-throws-summary" class="saving-throws-summary" aria-labelledby="saving-throws-title">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <h4 id="saving-throws-title" class="h6 mb-0">Saving throws</h4>
+                                            <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Saving throws" aria-label="About saving throws">i</button>
+                                        </div>
+                                        <p id="saving-throws-values" class="mb-0 mt-2">Loading class proficiencies…</p>
+                                    </section>
+                                </section>
+                            </div>
+                            <div class="col-4">
+                                <section class="proficiency-source-panel" aria-labelledby="background-proficiency-title">
+                                    <h3 id="background-proficiency-title">Background</h3>
+                                    <div id="background-choice-groups" class="proficiency-source-content"></div>
+                                </section>
+                            </div>
+                            <div class="col-12">
+                                <section id="background-ability-bonuses" class="d-none" aria-label="Background ability-score bonuses"></section>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                            <span id="choice-status" class="text-body-secondary me-auto" role="status" aria-live="polite"></span>
+                            <button id="back-to-choices" class="btn btn-outline-light" type="button">Back</button>
+                            <button id="finish-button" type="button" class="btn btn-primary" disabled>Next: Point Buy</button>
+                        </div>
+                    </section>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <main id="point-buy-page" class="container-fluid min-vh-100 d-none flex-column p-3 p-lg-4 workflow-page">
+        <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <h1 id="ability-score-page-title" class="h2 mb-0">Point Buy</h1>
+            <fieldset class="ability-score-method-selector">
+                <legend>Ability score method</legend>
+                <div class="btn-group" role="group" aria-label="Choose ability score method">
+                    <input class="btn-check" type="radio" name="score-method" id="method-point-buy" value="point-buy" checked>
+                    <label class="btn btn-outline-primary" for="method-point-buy">Point Buy</label>
+                    <input class="btn-check" type="radio" name="score-method" id="method-standard-array" value="standard-array">
+                    <label class="btn btn-outline-primary" for="method-standard-array">Standard Array</label>
+                </div>
+            </fieldset>
             <div class="d-flex align-items-center gap-2">
-                <output id="points-remaining" class="fs-5 fw-semibold" aria-live="polite">Points remaining: 27</output>
+                <output id="points-remaining" class="fs-5 fw-semibold" aria-live="polite">Points Left: 27</output>
                 <button id="point-buy-info-button" class="btn btn-outline-secondary rounded-circle" type="button" aria-label="Point buy and race rules">i</button>
             </div>
         </header>
 
-        <!-- [AI-Assisted: Copilot SDK | 2026-11-06] Intent: Let players switch between point buy and standard array before assigning scores. -->
-        <fieldset class="mb-3">
-            <legend class="fs-6 fw-semibold">Ability score method</legend>
-            <div class="btn-group" role="group" aria-label="Choose ability score method">
-                <input class="btn-check" type="radio" name="score-method" id="method-point-buy" value="point-buy" checked>
-                <label class="btn btn-outline-primary" for="method-point-buy">Point Buy</label>
-                <input class="btn-check" type="radio" name="score-method" id="method-standard-array" value="standard-array">
-                <label class="btn btn-outline-primary" for="method-standard-array">Standard Array</label>
-            </div>
-        </fieldset>
-        <p id="score-method-description" class="text-body-secondary">Spend 27 points on scores 8 to 15. Use the i buttons for ability and skill details.</p>
+        <p id="score-method-description" class="text-body-secondary mb-0">Spend 27 points on scores 8 to 15. Use the i buttons for ability and skill details.</p>
         <!-- [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Provide a top row of Standard Array blocks to drag into ability score tiles. -->
         <div id="standard-array-scores" class="d-none" role="group" aria-label="Standard Array score blocks"></div>
         <section id="ability-scores" class="row g-3 flex-grow-1" aria-label="Ability scores"></section>
         <p id="point-buy-status" class="mt-3 mb-0 text-body-secondary" role="status" aria-live="polite"></p>
         <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
-            <button id="back-to-choices" class="btn btn-outline-secondary" type="button">Back to character choices</button>
-            <button id="finish-point-buy" class="btn btn-primary" type="button">Continue to backstory</button>
+            <button id="back-to-proficiencies" class="btn btn-outline-secondary" type="button" aria-label="Back to proficiencies">Back</button>
+            <button id="finish-point-buy" class="btn btn-primary" type="button" aria-label="Continue to backstory">Next</button>
         </div>
     </main>
 
     <!-- [AI-Generated: Copilot SDK | 2026-11-06] Intent: Collect character identity, armor, and backstory before generating the sheet. -->
     <main id="backstory-page" class="container-fluid d-none p-3 p-lg-4">
-        <header class="mb-4">
-            <p class="text-uppercase fw-semibold mb-1">Character creation · Step 3</p>
-            <h1 class="h2 mb-1">Character details &amp; backstory</h1>
-            <p class="text-body-secondary mb-0">Name your character, choose what they wear, and add the details that make them yours.</p>
+        <header class="d-flex justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase fw-semibold mb-1">Character creation · Step 4</p>
+                <h1 class="h2 mb-1">Character details &amp; backstory</h1>
+                <p class="text-body-secondary mb-0">Name your character, choose what they wear, and add the details that make them yours.</p>
+            </div>
+            <button class="btn btn-outline-light rounded-circle" type="button" data-guide-info="Character details and backstory" aria-label="About character details and backstory">i</button>
         </header>
 
         <form id="backstory-form" class="row g-3">
             <div class="col-12 col-lg-6">
                 <section class="card h-100" aria-labelledby="identity-title">
                     <div class="card-body">
-                        <h2 id="identity-title" class="h4">Character</h2>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <h2 id="identity-title" class="h4">Character</h2>
+                            <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Character identity" aria-label="About character identity">i</button>
+                        </div>
                         <div class="mb-3">
                             <label for="character-name" class="form-label">Name</label>
                             <input id="character-name" name="name" class="form-control" type="text" maxlength="80" autocomplete="off" required>
                         </div>
                         <div class="mb-3">
                             <fieldset>
-                                <legend class="form-label">Armor or clothing worn</legend>
+                                <legend class="form-label d-flex align-items-center gap-2">
+                                    Armor or clothing worn
+                                    <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Armor" aria-label="About armor">i</button>
+                                </legend>
                                 <div id="armor-choice-list" class="vstack gap-3"></div>
                             </fieldset>
                             <select id="armor-choice" name="armor" class="d-none" aria-hidden="true" tabindex="-1">
@@ -1233,7 +978,10 @@
             <div class="col-12">
                 <section class="card" aria-labelledby="starting-equipment-title">
                     <div class="card-body">
-                        <h2 id="starting-equipment-title" class="h4">Starting equipment</h2>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <h2 id="starting-equipment-title" class="h4">Starting equipment</h2>
+                            <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Starting equipment" aria-label="About starting equipment">i</button>
+                        </div>
                         <p class="text-body-secondary">Choose a starting gear package for your class and background.</p>
                         <div id="starting-equipment-choices" class="row g-3"></div>
                         <div class="mt-4">
@@ -1250,7 +998,10 @@
             <div class="col-12 col-lg-6">
                 <section class="card h-100" aria-labelledby="backstory-title">
                     <div class="card-body">
-                        <h2 id="backstory-title" class="h4">Personality &amp; history</h2>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <h2 id="backstory-title" class="h4">Personality &amp; history</h2>
+                            <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Personality and history" aria-label="About personality and history">i</button>
+                        </div>
                         <div class="mb-3">
                             <label for="personality-traits" class="form-label">Personality traits</label>
                             <textarea id="personality-traits" name="personality" class="form-control" rows="2" maxlength="500"></textarea>
@@ -1286,45 +1037,23 @@
         </form>
     </main>
 
-    <!-- [AI-Generated: Copilot SDK | 2026-11-06] Intent: Display generated character statistics, proficiencies, equipment, and backstory. -->
-    <main id="character-sheet-page" class="container-fluid d-none p-3 p-lg-4">
-        <header class="character-sheet-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div>
-                <p class="text-uppercase fw-semibold mb-1">Character sheet · Level 1</p>
-                <h1 id="sheet-character-name" class="h2 mb-1"></h1>
-                <p id="sheet-character-summary" class="text-body-secondary mb-0"></p>
-            </div>
-            <div class="d-flex gap-2">
-                <button id="edit-character-details" class="btn btn-outline-secondary" type="button">Edit details</button>
-                <button id="print-character-sheet" class="btn btn-primary" type="button">Print sheet</button>
-            </div>
-        </header>
-        <div id="character-sheet-content" class="row g-3"></div>
-        <div class="mt-4">
-            <button id="edit-ability-scores" class="btn btn-outline-secondary" type="button">Edit ability scores</button>
-        </div>
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-02] Intent: Show the character's values in an unstyled HTML document. -->
+    <main id="character-sheet-page" class="d-none">
+        <button id="edit-character-details" type="button">Edit details</button>
+        <button id="edit-ability-scores" type="button">Edit ability scores</button>
+        <button id="print-character-sheet" type="button">Print sheet</button>
+        <iframe id="character-sheet-output" title="Character sheet" width="100%" height="1000"></iframe>
     </main>
 
-    <div class="modal fade" id="proficiency-modal" tabindex="-1" aria-labelledby="proficiency-modal-title" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal fade" id="section-info-modal" tabindex="-1" aria-labelledby="section-info-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <div>
-                        <h2 class="modal-title fs-5" id="proficiency-modal-title">Choose your proficiencies</h2>
-                        <p class="text-body-secondary mb-0">Select the number of options listed in each group.</p>
-                    </div>
+                    <h2 id="section-info-title" class="modal-title fs-5">Section information</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p id="choice-prompt" class="text-body-secondary">Your class, background, and species may grant proficiency choices.</p>
-                    <!-- [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Give background ability-score allocation its own section on the proficiency screen. -->
-                    <section id="background-ability-bonuses" class="d-none mb-4" aria-label="Background ability-score bonuses"></section>
-                    <div id="choice-groups" class="row g-3"></div>
-                </div>
-                <div class="modal-footer">
-                    <span id="choice-status" class="me-auto text-body-secondary" role="status" aria-live="polite"></span>
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Back</button>
-                    <button id="finish-button" type="button" class="btn btn-primary">Done</button>
+                    <p id="section-info-copy" class="mb-0">Your explanation goes here.</p>
                 </div>
             </div>
         </div>
@@ -1348,82 +1077,6 @@
                     <p>Subraces must be chosen for a race. Variants are considered optional. Currently Half-Elves, Humans, Orcs, and Tieflings have optional racial Variants. Other races that have no Subrace or Variant include Aarakocra, Bugbear, Centaur, Changeling, Dragonborn, Firbolg, Goblin, Goliath, Grung, Half-Orc, Hobgoblin, Kalashtar, Kenku, Kobold, Leonin, Lizardfolk, Locathah, Loxodon, Minotaur, Orc, Satyr, Simic Hybrid, Tabaxi, Tortle, Triton, Vedalken, Warforged, and Yuan-Ti Pureblood.</p>
                     <h3 class="h6">Ask</h3>
                     <p>Always ask your DM first before picking a race, especially a non-standard race or subrace. Some races, a Loxodon as an example, require the character to come from a different world setting than the traditional Forgotten Realms.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Collect the hit point and class feature choices needed for a 2024 level advancement. -->
-    <div class="modal fade" id="level-up-modal" tabindex="-1" aria-labelledby="level-up-modal-title" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-scrollable">
-            <form id="level-up-form" class="modal-content">
-                <div class="modal-header">
-                    <div>
-                        <h2 class="modal-title fs-5" id="level-up-modal-title">Level up</h2>
-                        <p id="level-up-summary" class="text-body-secondary mb-0"></p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="level-up-hp-method" class="form-label">Hit point increase</label>
-                        <select id="level-up-hp-method" class="form-select">
-                            <option value="fixed">Take the fixed value (half the Hit Die + 1)</option>
-                            <option value="roll">Roll the Hit Die</option>
-                        </select>
-                        <p id="level-up-hp-preview" class="form-text text-body-secondary mb-0"></p>
-                    </div>
-                    <div id="level-up-subclass-field" class="mb-3 d-none">
-                        <label for="level-up-subclass" class="form-label">Choose a subclass</label>
-                        <select id="level-up-subclass" class="form-select"></select>
-                    </div>
-                    <section id="level-up-asi-field" class="d-none">
-                        <label for="level-up-asi-choice" class="form-label">Ability Score Improvement</label>
-                        <select id="level-up-asi-choice" class="form-select mb-3">
-                            <option value="asi">Increase abilities (+2 to one or +1 to two)</option>
-                            <option value="feat">Choose a feat</option>
-                        </select>
-                        <div id="level-up-ability-choices">
-                            <label for="level-up-asi-method" class="form-label">Increase method</label>
-                            <select id="level-up-asi-method" class="form-select mb-2">
-                                <option value="two">+2 to one ability</option>
-                                <option value="split">+1 to two abilities</option>
-                            </select>
-                            <label for="level-up-ability-one" class="form-label">First ability</label>
-                            <select id="level-up-ability-one" class="form-select mb-2"></select>
-                            <label for="level-up-ability-two" class="form-label">Second ability for +1/+1</label>
-                            <select id="level-up-ability-two" class="form-select mb-2"></select>
-                        </div>
-                        <div id="level-up-feat-choices" class="d-none">
-                            <label for="level-up-feat" class="form-label">Feat from the 2024 API</label>
-                            <select id="level-up-feat" class="form-select mb-2"></select>
-                            <p id="level-up-feat-description" class="small text-body-secondary mb-0" aria-live="polite"></p>
-                        </div>
-                    </section>
-                    <p id="level-up-status" class="text-body-secondary mb-0" role="status" aria-live="polite"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button id="confirm-level-up" class="btn btn-primary" type="submit">Apply level up</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- [AI-Assisted: Copilot SDK | 2026-11-11] Intent: Confirm removal of the latest class level and its recorded advancement choices. -->
-    <div class="modal fade" id="level-down-modal" tabindex="-1" aria-labelledby="level-down-modal-title" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="level-down-modal-title">Level down?</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p id="level-down-summary" class="mb-0"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button id="confirm-level-down" type="button" class="btn btn-primary">Remove level</button>
                 </div>
             </div>
         </div>

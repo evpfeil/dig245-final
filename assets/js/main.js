@@ -186,15 +186,22 @@ const selectionModalTitle = document.querySelector("#selection-modal-title");
 const selectionOptionsElement = document.querySelector("#selection-options");
 const nextButton = document.querySelector("#next-button");
 const choicePrompt = document.querySelector("#choice-prompt");
-const choiceGroupsElement = document.querySelector("#choice-groups");
+const speciesChoiceGroupsElement = document.querySelector("#species-choice-groups");
+const classChoiceGroupsElement = document.querySelector("#class-choice-groups");
+const backgroundChoiceGroupsElement = document.querySelector("#background-choice-groups");
 const choiceStatus = document.querySelector("#choice-status");
 const finishButton = document.querySelector("#finish-button");
+const savingThrowsValues = document.querySelector("#saving-throws-values");
 const characterPage = document.querySelector("#character-page");
+const proficiencyPage = document.querySelector("#proficiency-page");
+const proficiencyModal = document.querySelector("#proficiency-modal");
 const pointBuyPage = document.querySelector("#point-buy-page");
 const backstoryPage = document.querySelector("#backstory-page");
 const characterSheetPage = document.querySelector("#character-sheet-page");
+let activeWorkflowPage = characterPage;
 const abilityScoresElement = document.querySelector("#ability-scores");
 const standardArrayPool = document.querySelector("#standard-array-scores");
+const abilityScorePageTitle = document.querySelector("#ability-score-page-title");
 const backgroundBonusControls = document.querySelector("#background-ability-bonuses");
 const pointsRemainingElement = document.querySelector("#points-remaining");
 const scoreMethodDescription = document.querySelector("#score-method-description");
@@ -209,30 +216,11 @@ const armorProficiencyWarning = document.querySelector("#armor-proficiency-warni
 const startingEquipmentChoices = document.querySelector("#starting-equipment-choices");
 const classWeaponChoice = document.querySelector("#class-weapon-choice");
 const classWeaponStatus = document.querySelector("#class-weapon-status");
-const characterSheetContent = document.querySelector("#character-sheet-content");
+const characterSheetOutput = document.querySelector("#character-sheet-output");
 const pointBuyInfoModal = document.querySelector("#point-buy-info");
-const proficiencyModal = document.querySelector("#proficiency-modal");
-const levelUpModal = document.querySelector("#level-up-modal");
-const levelUpForm = document.querySelector("#level-up-form");
-const levelUpSummary = document.querySelector("#level-up-summary");
-const levelUpStatus = document.querySelector("#level-up-status");
-const levelUpHpMethod = document.querySelector("#level-up-hp-method");
-const levelUpHpPreview = document.querySelector("#level-up-hp-preview");
-const levelUpSubclassField = document.querySelector("#level-up-subclass-field");
-const levelUpSubclassSelect = document.querySelector("#level-up-subclass");
-const levelUpAsiField = document.querySelector("#level-up-asi-field");
-const levelUpAsiChoice = document.querySelector("#level-up-asi-choice");
-const levelUpAsiMethod = document.querySelector("#level-up-asi-method");
-const levelUpAbilityChoices = document.querySelector("#level-up-ability-choices");
-const levelUpAbilityOne = document.querySelector("#level-up-ability-one");
-const levelUpAbilityTwo = document.querySelector("#level-up-ability-two");
-const levelUpFeatChoices = document.querySelector("#level-up-feat-choices");
-const levelUpFeatSelect = document.querySelector("#level-up-feat");
-const levelUpFeatDescription = document.querySelector("#level-up-feat-description");
-const confirmLevelUpButton = document.querySelector("#confirm-level-up");
-const levelDownModal = document.querySelector("#level-down-modal");
-const levelDownSummary = document.querySelector("#level-down-summary");
-const confirmLevelDownButton = document.querySelector("#confirm-level-down");
+const sectionInfoModal = document.querySelector("#section-info-modal");
+const sectionInfoTitle = document.querySelector("#section-info-title");
+const sectionInfoCopy = document.querySelector("#section-info-copy");
 
 const selectedChoices = new Map();
 const apiRequestCache = new Map();
@@ -314,17 +302,7 @@ let currentCharacterData = null;
 const selectedStartingEquipment = new Map();
 let additionalWeaponName = "";
 let weaponChoiceRequestId = 0;
-let characterAdvancement = {
-    level: 1,
-    hitPointRolls: [],
-    abilityBonuses: Object.fromEntries(ABILITIES.map(({ key }) => [key, 0])),
-    levels: [],
-    subclass: null,
-    subclassLevel: null
-};
-let pendingLevelAdvancement = null;
 let latestCharacterRequest = 0;
-let proceedToPointBuy = false;
 
 // [AI-Assisted: Copilot SDK | 2026-11-06]
 // Intent: Request a 2024 API resource and report unsuccessful HTTP responses.
@@ -526,8 +504,8 @@ async function fetchSelectionData(type, url) {
     return { background, backgroundFeat };
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Keep selection labels, lineage controls, image placeholders, and Continue synchronized.
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Keep selected names, visible lineage guidance, image placeholders, and Continue synchronized.
 function refreshChoiceControls(type) {
     const select = selects[type];
     const selectedOption = select.selectedOptions[0];
@@ -546,12 +524,14 @@ function refreshChoiceControls(type) {
         const lineages = speciesData?.speciesSubspecies || [];
         const hasLoadedSelection = renderedSelectionUrls.species === select.value;
         const lineageAvailable = selected && hasLoadedSelection && lineages.length > 0;
-        speciesLineageButton.classList.toggle("is-unavailable", !lineageAvailable);
+        speciesLineageButton.hidden = !lineageAvailable;
         speciesLineageButton.setAttribute("aria-hidden", String(!lineageAvailable));
         speciesLineageButton.disabled = !lineageAvailable;
-        speciesLineageButton.textContent = selectedSpeciesLineage?.speciesIndex === speciesData?.species?.index
-            ? `Lineage: ${lineages.find(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)?.subspecies.name || "Choose lineage"}`
-            : "Choose lineage";
+        if (lineageAvailable) {
+            speciesLineageButton.textContent = selectedSpeciesLineage?.speciesIndex === speciesData?.species?.index
+                ? `Lineage: ${lineages.find(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)?.subspecies.name || "Choose lineage"}`
+                : "Choose lineage";
+        }
     }
 
     refreshNextButton();
@@ -836,6 +816,13 @@ function getOptionKey(option) {
     return option.index || option.url || option.name;
 }
 
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Compare fixed and selectable proficiencies consistently across class and background choices.
+function getProficiencyIdentity(option) {
+    const proficiency = proficiencyRecords.get(option.index) || option;
+    return `${getProficiencyCategory(proficiency)}:${displayProficiencyName(proficiency).trim().toLocaleLowerCase()}`;
+}
+
 // [AI-Assisted: Copilot SDK | 2026-11-06]
 // Intent: Normalize class/background choice arrays and species trait choice objects.
 function normalizeChoices(choices) {
@@ -856,16 +843,19 @@ function getChoiceGroups() {
     const sources = [
         {
             key: `class-${classDetails.index}`,
+            category: "class",
             label: `${classDetails.name} class`,
             choices: normalizeChoices(classDetails.proficiency_choices)
         },
         {
             key: `background-${background.index}`,
+            category: "background",
             label: `${background.name} background`,
             choices: normalizeChoices(background.proficiency_choices)
         },
         ...speciesTraits.map((trait) => ({
             key: `species-${species.index}-${trait.index}`,
+            category: "species",
             label: `${species.name}: ${trait.name}`,
             choices: normalizeChoices(trait.proficiency_choices)
         })),
@@ -874,6 +864,7 @@ function getChoiceGroups() {
                 .filter(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)
                 .flatMap(({ subspecies, traits }) => traits.map((trait) => ({
                     key: `species-${species.index}-${subspecies.index}-${trait.index}`,
+                    category: "species",
                     label: `${species.name} (${subspecies.name}): ${trait.name}`,
                     choices: normalizeChoices(trait.proficiency_choices)
                 })))
@@ -891,6 +882,7 @@ function getChoiceGroups() {
 
             const outerGroup = {
                 id,
+                category: source.category,
                 source: source.label,
                 description: getChoiceDescription(choice),
                 choose: choice.choose || 0,
@@ -917,6 +909,7 @@ function getChoiceGroups() {
                 outerGroup,
                 {
                     id: nestedId,
+                    category: source.category,
                     source: `${source.label}: ${selectedOption.name}`,
                     description: capitalizeChoiceLabel(getChoiceDescription(nestedChoice)),
                     choose: nestedChoice.choose || 0,
@@ -1182,79 +1175,208 @@ async function appendClassLevelOneFeatures(classDetails, panel, renderId) {
     }
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Render proficiency choice checkboxes and enforce each API group's selection limit.
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Clear the proficiency contents while preserving the three source panels.
+function clearRenderedChoiceGroups() {
+    speciesChoiceGroupsElement.replaceChildren();
+    classChoiceGroupsElement.replaceChildren();
+    backgroundChoiceGroupsElement.replaceChildren();
+    savingThrowsValues.textContent = "Select a class to see its saving throw proficiencies.";
+}
+
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Read fixed proficiencies directly granted by each selected 2024 character option.
+function getGrantedProficienciesByCategory() {
+    if (!currentCharacterData) {
+        return { species: [], class: [], background: [] };
+    }
+
+    const { species, classDetails, background, speciesTraits } = currentCharacterData;
+    const selectedLineageTraits = selectedSpeciesLineage?.speciesIndex === species.index
+        ? (currentCharacterData.speciesSubspecies || [])
+            .filter(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)
+            .flatMap(({ traits }) => traits)
+        : [];
+    return {
+        species: [
+            ...(species.proficiencies || []),
+            ...[...speciesTraits, ...selectedLineageTraits].flatMap((trait) => trait.proficiencies || [])
+        ],
+        class: classDetails.proficiencies || [],
+        background: background.proficiencies || []
+    };
+}
+
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Keep equal source panels visible, including when a source grants no selectable proficiencies.
 function renderChoiceGroups() {
-    choiceGroupsElement.replaceChildren();
+    clearRenderedChoiceGroups();
     renderBackgroundBonusControls();
     const groups = getChoiceGroups();
-    choicePrompt.textContent = groups.length
-        ? "Make the number of selections listed in each group."
-        : "These selections do not add any selectable proficiencies.";
+    choicePrompt.textContent = "Review proficiencies granted by each choice and make any listed selections.";
 
-    groups.forEach((group) => {
-        const column = document.createElement("div");
-        column.className = "col-12";
+    const groupColumns = {
+        species: speciesChoiceGroupsElement,
+        class: classChoiceGroupsElement,
+        background: backgroundChoiceGroupsElement
+    };
+    const grantedProficiencies = getGrantedProficienciesByCategory();
+    const groupsByCategory = new Map(Object.keys(groupColumns).map((category) => [category, []]));
+    groups.forEach((group) => groupsByCategory.get(group.category)?.push(group));
+    const selectedProficiencies = {
+        class: new Set(grantedProficiencies.class.map(getProficiencyIdentity)),
+        background: new Set(grantedProficiencies.background.map(getProficiencyIdentity))
+    };
 
-        const fieldset = document.createElement("fieldset");
-        fieldset.className = "border rounded p-3";
-
-        const legend = document.createElement("legend");
-        legend.className = "float-none w-auto px-2 fs-6 fw-semibold";
-        legend.textContent = group.source;
-        fieldset.append(legend);
-
-        const description = document.createElement("p");
-        description.className = "text-body-secondary";
-        description.textContent = group.description;
-        fieldset.append(description);
-
-        const chosen = selectedChoices.get(group.id) || [];
-        group.options.forEach((option) => {
-            const wrapper = document.createElement("div");
-            wrapper.className = "form-check";
-
-            const checkbox = document.createElement("input");
-            checkbox.className = "form-check-input";
-            checkbox.type = "checkbox";
-            checkbox.id = `${group.id}-${getOptionKey(option)}`;
-            checkbox.value = getOptionKey(option);
-            checkbox.checked = chosen.includes(checkbox.value);
-            checkbox.disabled = group.choose > 0 && chosen.length >= group.choose && !checkbox.checked;
-
-            const label = document.createElement("label");
-            label.className = "form-check-label";
-            label.htmlFor = checkbox.id;
-            label.textContent = displayProficiencyName(option);
-
-            checkbox.addEventListener("change", () => {
-                const saved = selectedChoices.get(group.id) || [];
-                const next = checkbox.checked
-                    ? [...saved, checkbox.value]
-                    : saved.filter((key) => key !== checkbox.value);
-
-                if (next.length > group.choose) {
-                    checkbox.checked = false;
-                    return;
-                }
-
-                selectedChoices.set(group.id, next);
-                renderChoiceGroups();
-            });
-
-            wrapper.append(checkbox, label);
-            fieldset.append(wrapper);
+    groups.filter((group) => group.category === "class").forEach((group) => {
+        const validChoices = (selectedChoices.get(group.id) || []).filter((key) => {
+            const option = group.options.find((item) => getOptionKey(item) === key);
+            return option && !selectedProficiencies.background.has(getProficiencyIdentity(option));
         });
+        selectedChoices.set(group.id, validChoices);
+        validChoices.forEach((key) => {
+            const option = group.options.find((item) => getOptionKey(item) === key);
+            selectedProficiencies.class.add(getProficiencyIdentity(option));
+        });
+    });
 
-        if (group.options.length === 0) {
-            const unavailable = document.createElement("p");
-            unavailable.className = "text-danger mb-0";
-            unavailable.textContent = "The API did not provide options for this proficiency choice.";
-            fieldset.append(unavailable);
+    groups.filter((group) => group.category === "background").forEach((group) => {
+        const validChoices = (selectedChoices.get(group.id) || []).filter((key) => {
+            const option = group.options.find((item) => getOptionKey(item) === key);
+            return option && !selectedProficiencies.class.has(getProficiencyIdentity(option));
+        });
+        selectedChoices.set(group.id, validChoices);
+        validChoices.forEach((key) => {
+            const option = group.options.find((item) => getOptionKey(item) === key);
+            selectedProficiencies.background.add(getProficiencyIdentity(option));
+        });
+    });
+
+    const savingThrows = (currentCharacterData.classDetails.saving_throws || []).map((save) => {
+        const index = String(save.index || save.name || "")
+            .toLocaleLowerCase()
+            .replace(/^saving-throw-/, "")
+            .replace(/^saving throw:\s*/, "");
+        return ABILITIES.find((ability) => ability.key === index || ability.name.toLocaleLowerCase() === index);
+    }).filter(Boolean);
+    savingThrowsValues.textContent = savingThrows.length
+        ? savingThrows.map((ability) => ability.key.toUpperCase()).join(", ")
+        : "No saving throw proficiencies listed.";
+
+    Object.entries(groupColumns).forEach(([category, column]) => {
+        const categoryGroups = groupsByCategory.get(category);
+        const fixedProficiencies = summarizeProficiencies(grantedProficiencies[category]);
+        if (category === "class") {
+            fixedProficiencies.delete("Saving throws");
+        }
+        if (fixedProficiencies.size > 0) {
+            const grantedHeading = document.createElement("h4");
+            grantedHeading.className = "granted-proficiencies-heading";
+            grantedHeading.textContent = "Granted";
+            column.append(grantedHeading);
+
+            fixedProficiencies.forEach((names, proficiencyCategory) => {
+                const grantedList = document.createElement("p");
+                grantedList.className = "granted-proficiencies-list";
+                const categoryLabel = document.createElement("strong");
+                categoryLabel.textContent = `${proficiencyCategory}: `;
+                grantedList.append(categoryLabel, document.createTextNode(names.join(", ")));
+                column.append(grantedList);
+            });
         }
 
-        column.append(fieldset);
-        choiceGroupsElement.append(column);
+        if (categoryGroups.length === 0 && fixedProficiencies.size === 0
+            && (category !== "class" || savingThrows.length === 0)) {
+            const emptyMessage = document.createElement("p");
+            emptyMessage.className = "proficiency-empty-message";
+            emptyMessage.textContent = "No proficiencies granted.";
+            column.append(emptyMessage);
+            return;
+        }
+
+        categoryGroups.forEach((group) => {
+            const fieldset = document.createElement("fieldset");
+            fieldset.className = "proficiency-choice-group";
+
+            const legend = document.createElement("legend");
+            legend.className = "float-none w-auto px-2 fs-6 fw-semibold d-flex align-items-center gap-2";
+            const groupName = document.createElement("span");
+            groupName.textContent = group.source;
+            const infoButton = document.createElement("button");
+            infoButton.className = "btn btn-outline-light rounded-circle guide-info-button";
+            infoButton.type = "button";
+            infoButton.textContent = "i";
+            infoButton.dataset.guideInfo = `${group.source} proficiency choices`;
+            infoButton.setAttribute("aria-label", `About ${group.source} proficiency choices`);
+            legend.append(groupName, infoButton);
+            fieldset.append(legend);
+
+            const description = document.createElement("p");
+            description.className = "text-body-secondary";
+            description.textContent = group.description;
+            fieldset.append(description);
+
+            const chosen = selectedChoices.get(group.id) || [];
+            const opposingSelections = group.category === "class"
+                ? selectedProficiencies.background
+                : group.category === "background"
+                    ? selectedProficiencies.class
+                    : null;
+            group.options.forEach((option) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = "form-check";
+
+                const checkbox = document.createElement("input");
+                checkbox.className = "form-check-input";
+                checkbox.type = "checkbox";
+                checkbox.id = `${group.id}-${getOptionKey(option)}`;
+                checkbox.value = getOptionKey(option);
+                checkbox.checked = chosen.includes(checkbox.value);
+                const isOverlapping = opposingSelections?.has(getProficiencyIdentity(option)) || false;
+                checkbox.disabled = isOverlapping
+                    || (group.choose > 0 && chosen.length >= group.choose && !checkbox.checked);
+                if (isOverlapping) {
+                    checkbox.title = `Already granted or selected by the ${group.category === "class" ? "background" : "class"}.`;
+                }
+
+                const label = document.createElement("label");
+                label.className = "form-check-label";
+                label.htmlFor = checkbox.id;
+                label.textContent = displayProficiencyName(option);
+
+                checkbox.addEventListener("change", () => {
+                    if (checkbox.checked && opposingSelections?.has(getProficiencyIdentity(option))) {
+                        checkbox.checked = false;
+                        choiceStatus.textContent = `That proficiency is already granted or selected by the ${group.category === "class" ? "background" : "class"}.`;
+                        return;
+                    }
+                    const saved = selectedChoices.get(group.id) || [];
+                    const next = checkbox.checked
+                        ? [...saved, checkbox.value]
+                        : saved.filter((key) => key !== checkbox.value);
+
+                    if (next.length > group.choose) {
+                        checkbox.checked = false;
+                        return;
+                    }
+
+                    selectedChoices.set(group.id, next);
+                    renderChoiceGroups();
+                });
+
+                wrapper.append(checkbox, label);
+                fieldset.append(wrapper);
+            });
+
+            if (group.options.length === 0) {
+                const unavailable = document.createElement("p");
+                unavailable.className = "text-danger mb-0";
+                unavailable.textContent = "The API did not provide options for this proficiency choice.";
+                fieldset.append(unavailable);
+            }
+
+            column.append(fieldset);
+        });
     });
 
     updateFinishButton();
@@ -1335,6 +1457,7 @@ function renderPointBuy() {
     });
     abilityScoresElement.replaceChildren();
     standardArrayPool.replaceChildren();
+    pointBuyPage.classList.toggle("standard-array-mode", scoreMethod === "standard-array");
     standardArrayPool.classList.toggle("d-none", scoreMethod !== "standard-array");
 
     const proficientSkills = new Set(
@@ -1505,23 +1628,12 @@ function renderPointBuy() {
             `<strong>${ability.name}</strong><br>${ability.summary}<br><br><strong>Skills</strong><br>${skillDetails}`
         );
 
+        // [AI-Assisted: Copilot SDK | 2026-12-01]
+        // Intent: Keep Point Buy adjustment controls while showing only ability information for Standard Array.
         if (scoreMethod === "point-buy") {
             controls.append(decrease, info, increase);
         } else {
-            decrease = document.createElement("button");
-            decrease.className = "btn btn-outline-light rounded-circle";
-            decrease.type = "button";
-            decrease.textContent = "-";
-            decrease.disabled = true;
-            decrease.setAttribute("aria-label", `Decrease ${ability.name}`);
-
-            increase = document.createElement("button");
-            increase.className = "btn btn-outline-light rounded-circle";
-            increase.type = "button";
-            increase.textContent = "+";
-            increase.disabled = true;
-            increase.setAttribute("aria-label", `Increase ${ability.name}`);
-            controls.append(decrease, info, increase);
+            controls.append(info);
         }
 
         card.append(scoreDisplay, controls);
@@ -1710,7 +1822,7 @@ function assignStandardArrayScore(abilityKey, nextScore) {
 // [AI-Assisted: Copilot SDK | 2026-11-10]
 // Intent: Keep score-method and background-bonus completion gates synchronized.
 function updatePointBuyTotals() {
-    finishPointBuyButton.textContent = "Continue to backstory";
+    finishPointBuyButton.textContent = "Next";
     if (scoreMethod === "standard-array") {
         pointsRemainingElement.textContent = "Standard Array";
         const allScoresAssigned = ABILITIES.every((ability) => standardArrayScores[ability.key] !== null);
@@ -1725,7 +1837,7 @@ function updatePointBuyTotals() {
     }
 
     const remaining = POINT_BUY_BUDGET - getPointsSpent();
-    pointsRemainingElement.textContent = `Points remaining: ${remaining}`;
+    pointsRemainingElement.textContent = `Points Left: ${remaining}`;
     const bonusesAssigned = areBackgroundBonusesAssigned();
     finishPointBuyButton.disabled = remaining !== 0 || !bonusesAssigned;
     finishPointBuyButton.title = remaining !== 0
@@ -1739,6 +1851,7 @@ function updatePointBuyTotals() {
 // Intent: Switch score assignment rules and update the guidance shown for the active method.
 function setScoreMethod(method) {
     scoreMethod = method;
+    abilityScorePageTitle.textContent = method === "standard-array" ? "Standard Array" : "Point Buy";
     scoreMethodDescription.textContent = method === "standard-array"
         ? "Drag a score to an ability, or tap a score then an ability. Use each score once."
         : "Spend 27 points on scores 8 to 15. Use the i buttons for ability and skill details.";
@@ -1753,9 +1866,7 @@ function getActiveAbilityScore(abilityKey) {
     const baseScore = scoreMethod === "point-buy"
         ? abilityScores[abilityKey]
         : standardArrayScores[abilityKey];
-    return baseScore
-        + getBackgroundAbilityBonus(abilityKey)
-        + (characterAdvancement.abilityBonuses[abilityKey] || 0);
+    return baseScore + getBackgroundAbilityBonus(abilityKey);
 }
 
 // [AI-Generated: Copilot SDK | 2026-11-06] Intent: Convert a D&D ability score to its modifier.
@@ -2176,127 +2287,33 @@ function updateArmorPreview() {
     armorProficiencyWarning.textContent = getArmorWarnings(armorChoiceSelect.value).join(" ");
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Show armor proficiencies alongside a Strength-appropriate armor recommendation on the final sheet.
-function appendArmorGuidance(container) {
-    const guidance = document.createElement("section");
-    guidance.className = "sheet-armor-guidance mb-3";
-
-    const heading = document.createElement("h3");
-    heading.className = "h6 mb-2";
-    heading.textContent = "Armor guidance";
-
-    const recommendation = getRecommendedArmor();
-    const recommended = document.createElement("p");
-    recommended.className = "fw-semibold mb-1";
-    recommended.textContent = recommendation
-        ? `Recommended: ${recommendation.armor.label} (AC ${recommendation.armorClass})`
-        : "No armor recommendation is available.";
-
-    const armorProficiencyHeading = document.createElement("h4");
-    armorProficiencyHeading.className = "h6 mt-3";
-    armorProficiencyHeading.textContent = "Armor and shield proficiencies";
-    const armorProficiencies = collectProficiencies()
-        .filter((item) => item.category === "Armor & weapons")
-        .map((item) => item.name)
-        .filter((name) => /^(all armor|light armor|medium armor|heavy armor|shields?)$/i.test(name));
-    const armorProficiencyList = document.createElement("ul");
-    armorProficiencyList.className = "mb-2";
-    if (armorProficiencies.length) {
-        armorProficiencies.forEach((name) => {
-            const item = document.createElement("li");
-            item.textContent = name;
-            armorProficiencyList.append(item);
-        });
-    } else {
-        const item = document.createElement("li");
-        item.textContent = "No armor or shield proficiencies recorded.";
-        armorProficiencyList.append(item);
-    }
-
-    const effect = document.createElement("p");
-    effect.className = "mb-2";
-    effect.textContent = recommendation
-        ? getArmorEffectDescription(recommendation.key, false)
-        : "Check your class's armor proficiencies before choosing armor.";
-
-    const note = document.createElement("p");
-    note.className = "small text-body-secondary mb-2";
-    note.textContent = "Recommendation uses your class armor proficiencies, Strength, and current Dexterity. It does not account for starting equipment or cost.";
-
-    const equipped = document.createElement("p");
-    equipped.className = "mb-1";
-    equipped.textContent = `Equipped: ${ARMOR_OPTIONS[armorChoiceSelect.value]?.label || ARMOR_OPTIONS.unarmored.label}${wearingShieldInput.checked ? " with shield" : ""} (AC ${getArmorClass()}).`;
-
-    const equippedEffect = document.createElement("p");
-    equippedEffect.className = "mb-1";
-    equippedEffect.textContent = getArmorEffectDescription(armorChoiceSelect.value);
-
-    guidance.append(
-        heading,
-        recommended,
-        armorProficiencyHeading,
-        armorProficiencyList,
-        effect,
-        note,
-        equipped,
-        equippedEffect
-    );
-    const warnings = getArmorWarnings(armorChoiceSelect.value);
-    if (warnings.length) {
-        const warning = document.createElement("p");
-        warning.className = "small mb-0";
-        warning.textContent = warnings.join(" ");
-        guidance.append(warning);
-    }
-    container.append(guidance);
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Create a consistent Bootstrap card section for the generated character sheet.
-function createSheetSection(title, columnClass = "col-12 col-lg-6") {
-    const column = document.createElement("section");
-    column.className = `${columnClass} character-sheet-column`;
-    const card = document.createElement("article");
-    card.className = "card h-100 character-sheet-panel";
-    const body = document.createElement("div");
-    body.className = "card-body";
-    const heading = document.createElement("h2");
-    heading.className = "h4 card-title";
+// [AI-Assisted: Copilot SDK | 2026-12-02]
+// Intent: Build a plain, unstyled HTML character sheet using only semantic elements.
+function createSheetSection(sheetDocument, title) {
+    const section = sheetDocument.createElement("section");
+    const heading = sheetDocument.createElement("h2");
     heading.textContent = title;
-    body.append(heading);
-    card.append(body);
-    column.append(card);
-    characterSheetContent.append(column);
-    return body;
+    section.append(heading);
+    return section;
 }
 
-// [AI-Generated: Copilot SDK | 2026-11-06] Intent: Add a text-only list to a generated sheet section.
-function appendSheetList(container, items, emptyMessage = "None recorded.") {
-    const list = document.createElement("ul");
-    list.className = "mb-0 list-unstyled";
-    const values = items.length ? items : [emptyMessage];
-    values.forEach((value) => {
-        const item = document.createElement("li");
+function appendSheetText(sheetDocument, container, label, value) {
+    const paragraph = sheetDocument.createElement("p");
+    const labelElement = sheetDocument.createElement("strong");
+    labelElement.textContent = `${label}: `;
+    const text = value === null || value === undefined || value === "" ? "—" : String(value);
+    paragraph.append(labelElement, sheetDocument.createTextNode(text));
+    container.append(paragraph);
+}
+
+function appendSheetList(sheetDocument, container, items, emptyMessage = "None recorded.") {
+    const list = sheetDocument.createElement("ul");
+    (items.length ? items : [emptyMessage]).forEach((value) => {
+        const item = sheetDocument.createElement("li");
         item.textContent = value;
         list.append(item);
     });
     container.append(list);
-}
-
-// [AI-Generated: Copilot SDK | 2026-11-06] Intent: Render a backstory value as safe, line-preserving text.
-function appendSheetText(container, label, value) {
-    const field = document.createElement("section");
-    field.className = "mb-3";
-    const heading = document.createElement("h3");
-    heading.className = "h6 mb-1";
-    heading.textContent = label;
-    const content = document.createElement("p");
-    content.className = "mb-0 text-break";
-    content.style.whiteSpace = "pre-wrap";
-    content.textContent = value || "—";
-    field.append(heading, content);
-    container.append(field);
 }
 
 // [AI-Generated: Copilot SDK | 2026-11-06] Intent: Format numeric or movement-mode species speed for the sheet.
@@ -2319,12 +2336,6 @@ function getIsProficient(category, name) {
     ));
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Calculate level-scaled proficiency and hit points for the character sheet.
-function getProficiencyBonusAtLevel(level) {
-    return 2 + Math.floor((level - 1) / 4);
-}
-
 function getCharacterHitPoints() {
     const hitDie = Number(currentCharacterData.classDetails.hit_die);
     const constitutionModifier = getAbilityModifier(getActiveAbilityScore("con"));
@@ -2332,120 +2343,11 @@ function getCharacterHitPoints() {
         return "—";
     }
 
-    return Math.max(1, hitDie + constitutionModifier)
-        + characterAdvancement.hitPointRolls
-            .reduce((total, roll) => total + Math.max(1, roll + constitutionModifier), 0);
+    return Math.max(1, hitDie + constitutionModifier);
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Render API-backed class features and the controls for advancing a character one level.
-function appendLevelUpSection(container) {
-    const section = document.createElement("section");
-    section.className = "sheet-level-up mb-3";
-
-    const heading = document.createElement("h3");
-    heading.className = "h6 mb-2";
-    heading.textContent = "Level advancement";
-
-    const levelSummary = document.createElement("p");
-    levelSummary.className = "mb-2";
-    levelSummary.textContent = `Level ${characterAdvancement.level} of 20 · Proficiency bonus ${formatModifier(
-        getProficiencyBonusAtLevel(characterAdvancement.level)
-    )}`;
-    section.append(heading, levelSummary);
-
-    const levelControls = document.createElement("div");
-    levelControls.className = "d-flex flex-wrap gap-2 mb-3";
-    const levelUpButton = document.createElement("button");
-    levelUpButton.className = "btn btn-outline-light btn-sm";
-    levelUpButton.type = "button";
-    levelUpButton.dataset.levelUp = "true";
-    levelUpButton.textContent = characterAdvancement.level >= 20 ? "Maximum level reached" : "Level up";
-    levelUpButton.disabled = characterAdvancement.level >= 20;
-    levelControls.append(levelUpButton);
-    const levelDownButton = document.createElement("button");
-    levelDownButton.className = "btn btn-outline-secondary btn-sm";
-    levelDownButton.type = "button";
-    levelDownButton.dataset.levelDown = "true";
-    levelDownButton.textContent = "Level down";
-    levelDownButton.disabled = characterAdvancement.level <= 1;
-    levelControls.append(levelDownButton);
-    section.append(levelControls);
-
-    if (characterAdvancement.subclass) {
-        const subclassHeading = document.createElement("h4");
-        subclassHeading.className = "h6";
-        subclassHeading.textContent = `Subclass: ${characterAdvancement.subclass.name}`;
-        section.append(subclassHeading);
-        const subclassFeatures = (characterAdvancement.subclass.features || [])
-            .filter((feature) => Number(feature.level) <= characterAdvancement.level)
-            .map((feature) => `Level ${feature.level} · ${feature.name}: ${feature.description}`);
-        appendSheetList(section, subclassFeatures, "No subclass features are listed for this level.");
-    }
-
-    if (characterAdvancement.levels.length) {
-        characterAdvancement.levels.forEach(({ classLevel, features, advancementChoice }) => {
-            const levelHeading = document.createElement("h4");
-            levelHeading.className = "h6 mt-3";
-            levelHeading.textContent = `${classLevel.name} features`;
-            section.append(levelHeading);
-            const featureDescriptions = features.map((feature) => (
-                `${feature.name}: ${feature.description || "No description provided by the API."}`
-            ));
-            if (advancementChoice) {
-                featureDescriptions.push(advancementChoice);
-            }
-            appendSheetList(section, featureDescriptions);
-        });
-
-        const latestLevel = characterAdvancement.levels.at(-1).classLevel;
-        const classDetails = latestLevel.class_specific || {};
-        const classSpecificRows = Object.entries(classDetails).map(([key, value]) => {
-            const label = key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
-            const formattedValue = typeof value === "object"
-                ? Object.entries(value).map(([part, amount]) => `${part.replaceAll("_", " ")} ${amount}`).join(", ")
-                : value;
-            return `${label}: ${formattedValue}`;
-        });
-        if (classSpecificRows.length) {
-            const detailsHeading = document.createElement("h4");
-            detailsHeading.className = "h6 mt-3";
-            detailsHeading.textContent = "Class resources";
-            section.append(detailsHeading);
-            appendSheetList(section, classSpecificRows);
-        }
-
-        const spellcasting = latestLevel.spellcasting;
-        if (spellcasting) {
-            const spellRows = Object.entries(spellcasting)
-                .filter(([, value]) => Number(value) > 0)
-                .map(([key, value]) => (
-                    `${key.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}: ${value}`
-                ));
-            if (spellRows.length) {
-                const spellsHeading = document.createElement("h4");
-                spellsHeading.className = "h6 mt-3";
-                spellsHeading.textContent = "Spellcasting progression";
-                section.append(spellsHeading);
-                appendSheetList(section, spellRows);
-            }
-        }
-    } else {
-        const loadingMessage = document.createElement("p");
-        loadingMessage.className = "small text-body-secondary mb-0";
-        loadingMessage.textContent = "Class features and spell progression load from the 2024 API when you open Level up.";
-        section.append(loadingMessage);
-    }
-
-    const rulesNote = document.createElement("p");
-    rulesNote.className = "small text-body-secondary mt-3 mb-0";
-    rulesNote.textContent = "This tracks one class. API feature text and spell-slot progression are shown; spell selections and feature-specific choices that the API does not model must still be recorded with your DM.";
-    section.append(rulesNote);
-    container.append(section);
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Generate a printable character sheet with the selected lineage and entered character details.
+// [AI-Assisted: Copilot SDK | 2026-12-02]
+// Intent: Generate a plain HTML character sheet with the selected lineage and entered character details.
 function renderCharacterSheet() {
     if (!currentCharacterData) {
         throw new Error("Character choices are not available to generate the sheet.");
@@ -2465,81 +2367,46 @@ function renderCharacterSheet() {
         ))
         : null;
     const equipment = String(formData.get("equipment") || "").trim();
-    const proficiencyBonus = getProficiencyBonusAtLevel(characterAdvancement.level);
+    const proficiencyBonus = 2;
     const dexterityModifier = getAbilityModifier(getActiveAbilityScore("dex"));
     const hitDie = Number(classDetails.hit_die);
     const hitPoints = getCharacterHitPoints();
     const armor = ARMOR_OPTIONS[armorChoiceSelect.value] || ARMOR_OPTIONS.unarmored;
-    const shieldText = wearingShieldInput.checked ? " + shield" : "";
+    const sheetDocument = document.implementation.createHTMLDocument(name);
+    const summary = `${species.name}${selectedLineage ? ` (${selectedLineage.subspecies.name})` : ""} · ${classDetails.name} 1 · ${background.name}`;
+    const sheetHeading = sheetDocument.createElement("h1");
+    sheetHeading.textContent = name;
+    sheetDocument.body.append(sheetHeading);
+    appendSheetText(sheetDocument, sheetDocument.body, "Character", `Level 1 · ${summary}`);
 
-    document.querySelector("#sheet-character-name").textContent = name;
-    document.querySelector("#sheet-character-summary").textContent
-        = `${species.name}${selectedLineage ? ` (${selectedLineage.subspecies.name})` : ""} · ${classDetails.name} ${characterAdvancement.level} · ${background.name}`;
-    characterSheetContent.replaceChildren();
-
-    const combat = createSheetSection("Combat statistics", "col-12");
-    combat.closest(".character-sheet-column").classList.add("sheet-combat");
-    const combatGrid = document.createElement("div");
-    combatGrid.className = "row g-3";
+    const combat = createSheetSection(sheetDocument, "Combat statistics");
     const combatStats = [
         ["Armor Class", getArmorClass()],
         ["Hit Points", hitPoints],
-        ["Hit Dice", Number.isFinite(hitDie) && hitDie > 0 ? `${characterAdvancement.level}d${hitDie}` : "—"],
+        ["Hit Dice", Number.isFinite(hitDie) && hitDie > 0 ? `1d${hitDie}` : "—"],
         ["Initiative", formatModifier(dexterityModifier)],
         ["Speed", getSpeciesSpeed(species.speed)],
         ["Proficiency Bonus", formatModifier(proficiencyBonus)],
         ["Passive Perception", 10 + getAbilityModifier(getActiveAbilityScore("wis"))
             + (getIsProficient("Skills", "Perception") ? proficiencyBonus : 0)]
     ];
-    combatStats.forEach(([label, value]) => {
-        const stat = document.createElement("div");
-        stat.className = "col-6 col-md-3";
-        const statCard = document.createElement("div");
-        statCard.className = "sheet-combat-stat";
-        const title = document.createElement("p");
-        title.className = "small text-body-secondary mb-0";
-        title.textContent = label;
-        const output = document.createElement("p");
-        output.className = "h5 mb-0";
-        output.textContent = String(value);
-        statCard.append(title, output);
-        stat.append(statCard);
-        combatGrid.append(stat);
-    });
-    combat.append(combatGrid);
-    appendSheetText(combat, "Wearing", `${armor.label}${shieldText}`);
+    combatStats.forEach(([label, value]) => appendSheetText(sheetDocument, combat, label, value));
+    appendSheetText(sheetDocument, combat, "Wearing", `${armor.label}${wearingShieldInput.checked ? " + shield" : ""}`);
+    sheetDocument.body.append(combat);
 
-    const abilities = createSheetSection("Ability scores", "col-12 col-lg-4 col-xl-3");
-    const abilityTable = document.createElement("div");
-    abilityTable.className = "table-responsive";
-    const abilityTableElement = document.createElement("table");
-    abilityTableElement.className = "table table-sm mb-0";
-    const abilityHead = document.createElement("thead");
-    const abilityHeadRow = document.createElement("tr");
-    ["Ability", "Score", "Modifier"].forEach((label) => {
-        const cell = document.createElement("th");
-        cell.scope = "col";
-        cell.textContent = label;
-        abilityHeadRow.append(cell);
-    });
-    abilityHead.append(abilityHeadRow);
-    const abilityBody = document.createElement("tbody");
+    const abilities = createSheetSection(sheetDocument, "Ability scores");
     ABILITIES.forEach((ability) => {
-        const row = document.createElement("tr");
-        [ability.name, getActiveAbilityScore(ability.key), formatModifier(
-            getAbilityModifier(getActiveAbilityScore(ability.key))
-        )].forEach((value) => {
-            const cell = document.createElement("td");
-            cell.textContent = String(value);
-            row.append(cell);
-        });
-        abilityBody.append(row);
+        const score = getActiveAbilityScore(ability.key);
+        appendSheetText(
+            sheetDocument,
+            abilities,
+            ability.name,
+            `${score} (${formatModifier(getAbilityModifier(score))})`
+        );
     });
-    abilityTableElement.append(abilityHead, abilityBody);
-    abilityTable.append(abilityTableElement);
-    abilities.append(abilityTable);
+    sheetDocument.body.append(abilities);
 
-    const savingThrows = createSheetSection("Saving throws", "col-12 col-sm-6 col-lg-4 col-xl-3");
+    const savingThrows = createSheetSection(sheetDocument, "Saving throws");
     const saveRows = ABILITIES.map((ability) => {
         const proficient = getIsProficient("Saving throws", ability.key.toUpperCase())
             || getIsProficient("Saving throws", ability.name);
@@ -2547,7 +2414,8 @@ function renderCharacterSheet() {
             + (proficient ? proficiencyBonus : 0);
         return `${ability.name}: ${formatModifier(modifier)}${proficient ? " (Proficient)" : ""}`;
     });
-    appendSheetList(savingThrows, saveRows);
+    appendSheetList(sheetDocument, savingThrows, saveRows);
+    sheetDocument.body.append(savingThrows);
 
     const skillAbilities = {
         Acrobatics: "dex", "Animal Handling": "wis", Arcana: "int", Athletics: "str", Deception: "cha",
@@ -2555,18 +2423,18 @@ function renderCharacterSheet() {
         Nature: "int", Perception: "wis", Performance: "cha", Persuasion: "cha", Religion: "int",
         "Sleight of Hand": "dex", Stealth: "dex", Survival: "wis"
     };
-    const skills = createSheetSection("Skills", "col-12 col-lg-8 col-xl-3");
+    const skills = createSheetSection(sheetDocument, "Skills");
     const skillRows = Object.entries(skillAbilities).map(([skill, abilityKey]) => {
         const proficient = getIsProficient("Skills", skill);
         const modifier = getAbilityModifier(getActiveAbilityScore(abilityKey))
             + (proficient ? proficiencyBonus : 0);
         return `${skill}: ${formatModifier(modifier)}${proficient ? " (Proficient)" : ""}`;
     });
-    appendSheetList(skills, skillRows);
-    skills.querySelector("ul").classList.add("sheet-skill-list");
+    appendSheetList(sheetDocument, skills, skillRows);
+    sheetDocument.body.append(skills);
 
     const proficiencies = collectProficiencies();
-    const proficiencySection = createSheetSection("Proficiencies & traits", "col-12 col-lg-4 col-xl-3");
+    const proficiencySection = createSheetSection(sheetDocument, "Proficiencies & traits");
     const categories = new Map();
     proficiencies.forEach((item) => {
         if (!categories.has(item.category)) {
@@ -2575,306 +2443,82 @@ function renderCharacterSheet() {
         categories.get(item.category).push(item.name);
     });
     categories.forEach((items, category) => {
-        const heading = document.createElement("h3");
-        heading.className = "h6 mt-3";
+        const heading = sheetDocument.createElement("h3");
         heading.textContent = category;
         proficiencySection.append(heading);
-        appendSheetList(proficiencySection, items);
+        appendSheetList(sheetDocument, proficiencySection, items);
     });
     const traitNames = [
         ...speciesTraits.map((trait) => trait.name),
         ...(selectedLineage?.traits || []).map((trait) => trait.name)
     ];
-    const traitHeading = document.createElement("h3");
-    traitHeading.className = "h6 mt-3";
+    const traitHeading = sheetDocument.createElement("h3");
     traitHeading.textContent = `${species.name} traits`;
     proficiencySection.append(traitHeading);
-    appendSheetList(proficiencySection, traitNames);
+    appendSheetList(sheetDocument, proficiencySection, traitNames);
+    sheetDocument.body.append(proficiencySection);
 
-    const backstory = createSheetSection("Personality & backstory", "col-12 col-lg-8");
+    const backstory = createSheetSection(sheetDocument, "Personality & backstory");
     [
         ["Personality traits", formData.get("personality")],
         ["Ideal", formData.get("ideal")],
         ["Bond", formData.get("bond")],
         ["Flaw", formData.get("flaw")],
         ["Backstory / notes", formData.get("backstory")]
-    ].forEach(([label, value]) => appendSheetText(backstory, label, String(value || "")));
+    ].forEach(([label, value]) => appendSheetText(sheetDocument, backstory, label, value));
+    sheetDocument.body.append(backstory);
 
-    const equipmentSection = createSheetSection("Equipment & other items", "col-12 col-lg-4");
-    appendArmorGuidance(equipmentSection);
-    appendSheetText(equipmentSection, "Equipped armor", `${armor.label}${shieldText}`);
-    appendSheetList(equipmentSection, getSelectedStartingEquipment(), "No starting equipment option selected.");
+    const equipmentSection = createSheetSection(sheetDocument, "Equipment & other items");
+    const recommendation = getRecommendedArmor();
+    const armorProficiencies = proficiencies
+        .filter((item) => item.category === "Armor & weapons")
+        .map((item) => item.name)
+        .filter((value) => /^(all armor|light armor|medium armor|heavy armor|shields?)$/i.test(value));
+    appendSheetText(
+        sheetDocument,
+        equipmentSection,
+        "Recommended armor",
+        recommendation
+            ? `${recommendation.armor.label} (AC ${recommendation.armorClass})`
+            : "No armor recommendation is available."
+    );
+    appendSheetText(
+        sheetDocument,
+        equipmentSection,
+        "Armor and shield proficiencies",
+        armorProficiencies.join(", ") || "No armor or shield proficiencies recorded."
+    );
+    appendSheetText(
+        sheetDocument,
+        equipmentSection,
+        "Armor effect",
+        recommendation
+            ? getArmorEffectDescription(recommendation.key, false)
+            : "Check your class's armor proficiencies before choosing armor."
+    );
+    appendSheetText(
+        sheetDocument,
+        equipmentSection,
+        "Equipped armor",
+        `${armor.label}${wearingShieldInput.checked ? " with shield" : ""} (AC ${getArmorClass()})`
+    );
+    appendSheetText(sheetDocument, equipmentSection, "Equipped armor effect", getArmorEffectDescription(armorChoiceSelect.value));
+    const armorWarnings = getArmorWarnings(armorChoiceSelect.value);
+    if (armorWarnings.length) {
+        appendSheetText(sheetDocument, equipmentSection, "Armor warnings", armorWarnings.join(" "));
+    }
+    appendSheetList(sheetDocument, equipmentSection, getSelectedStartingEquipment(), "No starting equipment option selected.");
     if (additionalWeaponName) {
         const selectedWeapon = [...classWeaponChoice.options]
             .find((option) => option.value === additionalWeaponName)?.textContent;
         if (selectedWeapon) {
-            appendSheetText(equipmentSection, "Additional class weapon", selectedWeapon);
+            appendSheetText(sheetDocument, equipmentSection, "Additional class weapon", selectedWeapon);
         }
     }
-    appendSheetText(equipmentSection, "Additional items / notes", equipment);
-    const advancementSection = createSheetSection("Level up", "col-12");
-    appendLevelUpSection(advancementSection);
-
+    appendSheetText(sheetDocument, equipmentSection, "Additional items / notes", equipment);
+    sheetDocument.body.append(equipmentSection);
+    characterSheetOutput.srcdoc = `<!doctype html>${sheetDocument.documentElement.outerHTML}`;
     return true;
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Load a class level and its linked feature descriptions from the 2024 API.
-async function fetchClassLevelProgression(level) {
-    const levelUrl = `${currentCharacterData.classDetails.class_levels}/${level}`;
-    const classLevel = await fetchApi(levelUrl); // Load the class-specific level record, including spell slots and resources.
-    const features = await Promise.all(classLevel.features.map((feature) => fetchApi(feature.url))); // Resolve each linked class feature so the sheet can display its rules text.
-    return { classLevel, features };
-}
-
-function populateAbilityIncreaseSelect(select, excludedAbility = "") {
-    const eligibleAbilities = ABILITIES.filter((ability) => (
-        ability.key !== excludedAbility && getActiveAbilityScore(ability.key) < 20
-    ));
-    select.replaceChildren();
-    eligibleAbilities.forEach((ability) => {
-        const option = document.createElement("option");
-        option.value = ability.key;
-        option.textContent = `${ability.name} (${getActiveAbilityScore(ability.key)})`;
-        select.append(option);
-    });
-    select.disabled = eligibleAbilities.length === 0;
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Prepare choices and API progression details before applying the next class level.
-async function openLevelUpModal() {
-    if (!currentCharacterData || characterAdvancement.level >= 20) {
-        return;
-    }
-
-    pendingLevelAdvancement = null;
-    levelUpForm.reset();
-    levelUpSummary.textContent = `Loading ${currentCharacterData.classDetails.name} level ${characterAdvancement.level + 1}...`;
-    levelUpStatus.textContent = "Loading class features from the 2024 API.";
-    confirmLevelUpButton.disabled = true;
-    levelUpSubclassField.classList.add("d-none");
-    levelUpAsiField.classList.add("d-none");
-    levelUpFeatChoices.classList.add("d-none");
-    levelUpAbilityChoices.classList.remove("d-none");
-    levelUpStatus.classList.remove("text-danger");
-    bootstrap.Modal.getOrCreateInstance(levelUpModal).show();
-
-    try {
-        const currentRecords = await Promise.all(
-            Array.from({ length: characterAdvancement.level }, (_, index) => index + 1)
-                .filter((level) => !characterAdvancement.levels.some((record) => record.classLevel.level === level))
-                .map((level) => fetchClassLevelProgression(level))
-        );
-        characterAdvancement.levels.push(...currentRecords);
-        characterAdvancement.levels.sort((first, second) => first.classLevel.level - second.classLevel.level);
-        if (currentRecords.length) {
-            renderCharacterSheet();
-        }
-
-        const nextLevel = characterAdvancement.level + 1;
-        pendingLevelAdvancement = await fetchClassLevelProgression(nextLevel);
-        levelUpSummary.textContent = `${currentCharacterData.classDetails.name} level ${nextLevel}`;
-        const hitDie = Number(currentCharacterData.classDetails.hit_die);
-        const fixedRoll = Math.floor(hitDie / 2) + 1;
-        const constitutionModifier = getAbilityModifier(getActiveAbilityScore("con"));
-        levelUpHpPreview.textContent = `Fixed value: ${fixedRoll} on the die. Add your Constitution modifier (${formatModifier(
-            constitutionModifier
-        )}); each gained level adds at least 1 Hit Point.`;
-
-        const hasSubclassChoice = pendingLevelAdvancement.classLevel.features.some((feature) => (
-            feature.name.toLocaleLowerCase().includes("subclass")
-        ));
-        if (hasSubclassChoice && !characterAdvancement.subclass) {
-            const subclasses = currentCharacterData.classDetails.subclasses || [];
-            if (!subclasses.length) {
-                throw new Error("The class API did not provide subclass options for this level.");
-            }
-            levelUpSubclassSelect.replaceChildren();
-            subclasses.forEach((subclass) => {
-                const option = document.createElement("option");
-                option.value = subclass.url;
-                option.textContent = subclass.name;
-                levelUpSubclassSelect.append(option);
-            });
-            levelUpSubclassField.classList.remove("d-none");
-        }
-
-        const hasAbilityImprovement = pendingLevelAdvancement.classLevel.features.some((feature) => (
-            feature.name.toLocaleLowerCase().includes("ability score improvement")
-        ));
-        if (hasAbilityImprovement) {
-            levelUpAsiField.classList.remove("d-none");
-            populateAbilityIncreaseSelect(levelUpAbilityOne);
-            populateAbilityIncreaseSelect(levelUpAbilityTwo, levelUpAbilityOne.value);
-            const abilityOption = levelUpAsiChoice.querySelector('option[value="asi"]');
-            abilityOption.disabled = levelUpAbilityOne.disabled;
-            if (abilityOption.disabled) {
-                levelUpAsiChoice.value = "feat";
-            }
-
-            const feats = readResults(await fetchApi(`${API_ROOT}/feats?limit=100`), "feats");
-            levelUpFeatSelect.replaceChildren();
-            feats.forEach((feat) => {
-                const option = document.createElement("option");
-                option.value = feat.url;
-                option.textContent = feat.name;
-                levelUpFeatSelect.append(option);
-            });
-            if (feats.length) {
-                await updateLevelUpFeatDescription();
-            }
-            updateLevelUpChoiceFields();
-        }
-
-        levelUpStatus.textContent = hasAbilityImprovement
-            ? "Choose an ability increase or a feat. Feat benefits are recorded but are not automatically applied to calculated statistics."
-            : "";
-        confirmLevelUpButton.disabled = false;
-    } catch (error) {
-        levelUpStatus.textContent = `Could not load level-up options: ${error.message}`;
-        levelUpStatus.classList.add("text-danger");
-        console.error("Could not load class level progression:", error);
-    }
-}
-
-function updateLevelUpChoiceFields() {
-    const takingFeat = levelUpAsiChoice.value === "feat";
-    const splitAbilityIncrease = levelUpAsiMethod.value === "split";
-    levelUpAbilityChoices.classList.toggle("d-none", takingFeat);
-    levelUpFeatChoices.classList.toggle("d-none", !takingFeat);
-    const secondAbilityLabel = levelUpAbilityTwo.previousElementSibling;
-    levelUpAbilityTwo.dataset.split = String(splitAbilityIncrease);
-    secondAbilityLabel.classList.toggle("d-none", !splitAbilityIncrease);
-    levelUpAbilityTwo.classList.toggle("d-none", !splitAbilityIncrease);
-    const firstAbilityScore = levelUpAbilityOne.value
-        ? getActiveAbilityScore(levelUpAbilityOne.value)
-        : 20;
-    const eligibleAbilities = ABILITIES.filter((ability) => getActiveAbilityScore(ability.key) < 20);
-    levelUpAsiMethod.querySelector('option[value="two"]').disabled = firstAbilityScore > 18;
-    levelUpAsiMethod.querySelector('option[value="split"]').disabled = eligibleAbilities.length < 2;
-    if (levelUpAbilityOne.value) {
-        populateAbilityIncreaseSelect(levelUpAbilityTwo, levelUpAbilityOne.value);
-    }
-}
-
-async function updateLevelUpFeatDescription() {
-    if (!levelUpFeatSelect.value) {
-        levelUpFeatDescription.textContent = "No feats are available from the API.";
-        return;
-    }
-    const feat = await fetchApi(levelUpFeatSelect.value);
-    levelUpFeatDescription.textContent = feat.description || "No description provided by the API.";
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Apply a validated level-up choice and refresh derived character-sheet values.
-async function applyLevelUp(event) {
-    event.preventDefault();
-    if (!pendingLevelAdvancement) {
-        return;
-    }
-
-    confirmLevelUpButton.disabled = true;
-    levelUpStatus.classList.remove("text-danger");
-    try {
-        const nextLevel = characterAdvancement.level + 1;
-        const hitDie = Number(currentCharacterData.classDetails.hit_die);
-        const hpRoll = levelUpHpMethod.value === "roll"
-            ? Math.floor(Math.random() * hitDie) + 1
-            : Math.floor(hitDie / 2) + 1;
-        let subclass = characterAdvancement.subclass;
-        if (!levelUpSubclassField.classList.contains("d-none")) {
-            subclass = await fetchApi(levelUpSubclassSelect.value);
-        }
-
-        const abilityBonuses = {};
-        let advancementChoice = "";
-        const hasAbilityImprovement = pendingLevelAdvancement.classLevel.features.some((feature) => (
-            feature.name.toLocaleLowerCase().includes("ability score improvement")
-        ));
-        if (hasAbilityImprovement && levelUpAsiChoice.value === "feat") {
-            const feat = await fetchApi(levelUpFeatSelect.value);
-            advancementChoice = `Feat chosen: ${feat.name}. ${feat.description || ""}`;
-        } else if (hasAbilityImprovement) {
-            const firstAbility = levelUpAbilityOne.value;
-            const splitAbilityIncrease = levelUpAbilityTwo.dataset.split === "true";
-            if (!firstAbility || getActiveAbilityScore(firstAbility) >= 20) {
-                throw new Error("Choose an ability score that is below 20.");
-            }
-            if (splitAbilityIncrease) {
-                const secondAbility = levelUpAbilityTwo.value;
-                if (!secondAbility || secondAbility === firstAbility || getActiveAbilityScore(secondAbility) >= 20) {
-                    throw new Error("Choose two different ability scores that are both below 20.");
-                }
-                abilityBonuses[firstAbility] = 1;
-                abilityBonuses[secondAbility] = 1;
-                advancementChoice = `Ability Score Improvement: +1 ${ABILITIES.find(({ key }) => key === firstAbility).name}, +1 ${ABILITIES.find(({ key }) => key === secondAbility).name}.`;
-            } else {
-                if (getActiveAbilityScore(firstAbility) > 18) {
-                    throw new Error("A +2 increase cannot raise an ability score above 20.");
-                }
-                abilityBonuses[firstAbility] = 2;
-                advancementChoice = `Ability Score Improvement: +2 ${ABILITIES.find(({ key }) => key === firstAbility).name}.`;
-            }
-        }
-
-        const selectedSubclass = subclass && !characterAdvancement.subclass ? subclass : null;
-        if (selectedSubclass) {
-            characterAdvancement.subclass = subclass;
-            characterAdvancement.subclassLevel = nextLevel;
-        }
-        Object.entries(abilityBonuses).forEach(([key, amount]) => {
-            characterAdvancement.abilityBonuses[key] += amount;
-        });
-        characterAdvancement.hitPointRolls.push(hpRoll);
-        characterAdvancement.level = nextLevel;
-        pendingLevelAdvancement.advancementChoice = advancementChoice;
-        pendingLevelAdvancement.hitPointRoll = hpRoll;
-        pendingLevelAdvancement.appliedAbilityBonuses = abilityBonuses;
-        pendingLevelAdvancement.selectedSubclass = selectedSubclass;
-        characterAdvancement.levels.push(pendingLevelAdvancement);
-        characterAdvancement.levels.sort((first, second) => first.classLevel.level - second.classLevel.level);
-        pendingLevelAdvancement = null;
-        renderCharacterSheet();
-        bootstrap.Modal.getOrCreateInstance(levelUpModal).hide();
-    } catch (error) {
-        levelUpStatus.textContent = `Could not apply level up: ${error.message}`;
-        levelUpStatus.classList.add("text-danger");
-        confirmLevelUpButton.disabled = false;
-        console.error("Could not apply level advancement:", error);
-    }
-}
-
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Reverse the most recent level and remove only the HP, ability, and subclass choices recorded for it.
-function levelDownCharacter() {
-    if (characterAdvancement.level <= 1) {
-        return;
-    }
-
-    const levelToRemove = characterAdvancement.level;
-    const removedLevel = characterAdvancement.levels.find(
-        (record) => record.classLevel.level === levelToRemove
-    );
-    if (!removedLevel) {
-        throw new Error(`The level ${levelToRemove} advancement record is unavailable.`);
-    }
-
-    Object.entries(removedLevel.appliedAbilityBonuses || {}).forEach(([key, amount]) => {
-        characterAdvancement.abilityBonuses[key] -= amount;
-    });
-    characterAdvancement.hitPointRolls.pop();
-    characterAdvancement.levels = characterAdvancement.levels.filter(
-        (record) => record.classLevel.level !== levelToRemove
-    );
-    if (removedLevel.selectedSubclass || characterAdvancement.subclassLevel === levelToRemove) {
-        characterAdvancement.subclass = null;
-        characterAdvancement.subclassLevel = null;
-    }
-    characterAdvancement.level = levelToRemove - 1;
-    renderCharacterSheet();
-    bootstrap.Modal.getOrCreateInstance(levelDownModal).hide();
 }
 
 // [AI-Assisted: Copilot SDK | 2026-11-10]
@@ -2890,14 +2534,6 @@ async function updateCharacter() {
     ));
 
     currentCharacterData = null;
-    characterAdvancement = {
-        level: 1,
-        hitPointRolls: [],
-        abilityBonuses: Object.fromEntries(ABILITIES.map(({ key }) => [key, 0])),
-        levels: [],
-        subclass: null,
-        subclassLevel: null
-    };
     refreshNextButton();
     changedTypes.forEach((type) => {
         renderedSelectionUrls[type] = "";
@@ -2906,12 +2542,12 @@ async function updateCharacter() {
     });
 
     if (Object.values(selectedUrls).every((url) => !url)) {
-        choiceGroupsElement.replaceChildren();
+        clearRenderedChoiceGroups();
         return;
     }
 
     if (!completeSelection) {
-        choiceGroupsElement.replaceChildren();
+        clearRenderedChoiceGroups();
     }
 
     try {
@@ -2986,23 +2622,6 @@ function chooseRandom(type) {
     select.dispatchEvent(new Event("change"));
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Step forward or backward through one card's choices and wrap at either end.
-function stepSelection(type, direction) {
-    const select = selects[type];
-    const options = [...select.options].filter((option) => option.value);
-    if (options.length === 0) {
-        return;
-    }
-
-    const currentIndex = options.findIndex((option) => option.value === select.value);
-    const nextIndex = currentIndex < 0
-        ? direction > 0 ? 0 : options.length - 1
-        : (currentIndex + direction + options.length) % options.length;
-    select.value = options[nextIndex].value;
-    select.dispatchEvent(new Event("change"));
-}
-
 // [AI-Assisted: Copilot SDK | 2026-11-10]
 // Intent: Connect the popup selectors, randomizers, and confirmation toggles to the selection state.
 Object.values(selects).forEach((select) => {
@@ -3047,6 +2666,18 @@ Object.keys(infoButtons).forEach((type) => {
 });
 speciesLineageButton.addEventListener("click", openSpeciesLineageModal);
 choiceInfoCloseButton.addEventListener("click", () => closeChoiceInfo());
+document.addEventListener("click", (event) => {
+    const infoButton = event.target.closest("[data-guide-info]");
+    if (!infoButton) {
+        return;
+    }
+
+    sectionInfoTitle.textContent = `${infoButton.dataset.guideInfo} information`;
+    sectionInfoCopy.textContent = infoButton.dataset.guideInfo === "Saving throws"
+        ? "Your class determines which two saving throws you are proficient in. Add your proficiency bonus when making those saving throws."
+        : "Your explanation goes here.";
+    bootstrap.Modal.getOrCreateInstance(sectionInfoModal).show();
+});
 document.addEventListener("pointerdown", (event) => {
     if (
         activeInfoType
@@ -3063,50 +2694,52 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("resize", () => positionChoiceInfo());
 window.addEventListener("scroll", () => positionChoiceInfo(), true);
-document.querySelectorAll("[data-choice-step]").forEach((button) => {
-    button.addEventListener("click", () => {
-        stepSelection(button.dataset.choiceType, Number(button.dataset.choiceStep));
-    });
-});
 
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Switch among the SPA stages without reloading and reset the active stage's scroll position.
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Show an ordinary workflow page or open the proficiency review modal.
 function showWorkflowPage(activePage) {
+    activeWorkflowPage = activePage;
     const pages = [characterPage, pointBuyPage, backstoryPage, characterSheetPage];
     pages.forEach((page) => {
         const active = page === activePage;
         page.classList.toggle("d-none", !active);
-        page.classList.toggle("d-flex", active && (page === characterPage || page === pointBuyPage));
     });
+
+    if (activePage === proficiencyPage) {
+        proficiencyModal.querySelector(".modal-body").scrollTop = 0;
+        bootstrap.Modal.getOrCreateInstance(proficiencyModal).show();
+        return;
+    }
+
+    proficiencyModal.querySelector(".modal-body").scrollTop = 0;
+    bootstrap.Modal.getInstance(proficiencyModal)?.hide();
     activePage.scrollTop = 0;
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-06]
-// Intent: Open the proficiency-choice popup only after all three selections are ready.
-nextButton.addEventListener("click", () => {
-    if (!nextButton.disabled && currentCharacterData) {
-        bootstrap.Modal.getOrCreateInstance(proficiencyModal).show();
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Return to character choices when the review popup is dismissed without advancing.
+proficiencyModal.addEventListener("hidden.bs.modal", () => {
+    if (activeWorkflowPage === proficiencyPage) {
+        showWorkflowPage(characterPage);
     }
 });
 
-proficiencyModal.addEventListener("show.bs.modal", () => {
-    renderChoiceGroups();
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Continue from character choices to proficiencies after selections, including required lineages, are ready.
+nextButton.addEventListener("click", () => {
+    if (!nextButton.disabled && currentCharacterData) {
+        renderChoiceGroups();
+        showWorkflowPage(proficiencyPage);
+    }
 });
 
+// [AI-Assisted: Copilot SDK | 2026-12-01]
+// Intent: Continue from completed proficiency choices to ability-score selection.
 finishButton.addEventListener("click", () => {
     if (finishButton.disabled) {
         return;
     }
 
-    proceedToPointBuy = true;
-    bootstrap.Modal.getOrCreateInstance(proficiencyModal).hide();
-});
-
-proficiencyModal.addEventListener("hidden.bs.modal", () => {
-    if (!proceedToPointBuy) {
-        return;
-    }
-    proceedToPointBuy = false;
     showWorkflowPage(pointBuyPage);
     renderPointBuy();
 });
@@ -3115,6 +2748,11 @@ proficiencyModal.addEventListener("hidden.bs.modal", () => {
 // Intent: Let players return to character choices without losing their current selections.
 document.querySelector("#back-to-choices").addEventListener("click", () => {
     showWorkflowPage(characterPage);
+});
+
+document.querySelector("#back-to-proficiencies").addEventListener("click", () => {
+    renderChoiceGroups();
+    showWorkflowPage(proficiencyPage);
 });
 
 // [AI-Assisted: Copilot SDK | 2026-11-06]
@@ -3190,41 +2828,7 @@ document.querySelector("#edit-ability-scores").addEventListener("click", () => {
 });
 
 document.querySelector("#print-character-sheet").addEventListener("click", () => {
-    window.print();
-});
-
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Wire the sheet's level-up action to the API-backed advancement dialog and choices.
-characterSheetContent.addEventListener("click", (event) => {
-    if (event.target.closest("[data-level-up]")) {
-        openLevelUpModal();
-        return;
-    }
-    if (event.target.closest("[data-level-down]")) {
-        levelDownSummary.textContent = `This removes level ${characterAdvancement.level} and its Hit Die result, class features, and any ability score, feat, or subclass choice recorded at that level.`;
-        bootstrap.Modal.getOrCreateInstance(levelDownModal).show();
-    }
-});
-confirmLevelDownButton.addEventListener("click", () => {
-    try {
-        levelDownCharacter();
-    } catch (error) {
-        console.error("Could not reverse level advancement:", error);
-        levelDownSummary.textContent = `Could not level down: ${error.message}`;
-    }
-});
-levelUpForm.addEventListener("submit", applyLevelUp);
-levelUpAsiChoice.addEventListener("change", updateLevelUpChoiceFields);
-levelUpAsiMethod.addEventListener("change", updateLevelUpChoiceFields);
-levelUpAbilityOne.addEventListener("change", () => {
-    populateAbilityIncreaseSelect(levelUpAbilityTwo, levelUpAbilityOne.value);
-    updateLevelUpChoiceFields();
-});
-levelUpFeatSelect.addEventListener("change", () => {
-    updateLevelUpFeatDescription().catch((error) => {
-        levelUpFeatDescription.textContent = `Could not load feat details: ${error.message}`;
-        console.error("Could not load feat details:", error);
-    });
+    characterSheetOutput.contentWindow?.print();
 });
 
 armorChoiceSelect.addEventListener("change", updateArmorPreview);
