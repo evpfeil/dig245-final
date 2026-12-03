@@ -177,6 +177,7 @@ const infoButtons = {
 const speciesLineageButton = document.querySelector("#species-lineage-button");
 const speciesLineageModal = document.querySelector("#species-lineage-modal");
 const speciesLineageOptions = document.querySelector("#species-lineage-options");
+const speciesLineageSharedRules = document.querySelector("#species-lineage-shared-rules");
 const choiceInfoTooltip = document.querySelector("#choice-info-tooltip");
 const choiceInfoTitle = document.querySelector("#choice-info-title");
 const choiceInfoContent = document.querySelector("#choice-info-content");
@@ -504,8 +505,8 @@ async function fetchSelectionData(type, url) {
     return { background, backgroundFeat };
 }
 
-// [AI-Assisted: Copilot SDK | 2026-12-01]
-// Intent: Keep selected names, visible lineage guidance, image placeholders, and Continue synchronized.
+// [AI-Assisted: Copilot SDK | 2026-12-03]
+// Intent: Keep selected names, lineage controls, image placeholders, and Continue synchronized.
 function refreshChoiceControls(type) {
     const select = selects[type];
     const selectedOption = select.selectedOptions[0];
@@ -528,9 +529,15 @@ function refreshChoiceControls(type) {
         speciesLineageButton.setAttribute("aria-hidden", String(!lineageAvailable));
         speciesLineageButton.disabled = !lineageAvailable;
         if (lineageAvailable) {
-            speciesLineageButton.textContent = selectedSpeciesLineage?.speciesIndex === speciesData?.species?.index
-                ? `Lineage: ${lineages.find(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)?.subspecies.name || "Choose lineage"}`
+            const selectedLineageName = selectedSpeciesLineage?.speciesIndex === speciesData?.species?.index
+                ? lineages.find(({ subspecies }) => subspecies.index === selectedSpeciesLineage.subspeciesIndex)?.subspecies.name
                 : "Choose lineage";
+            const label = selectedLineageName
+                ? `Lineage: ${selectedLineageName}`
+                : "Choose lineage";
+            speciesLineageButton.textContent = label;
+            speciesLineageButton.title = label;
+            speciesLineageButton.setAttribute("aria-label", label);
         }
     }
 
@@ -629,12 +636,89 @@ function refreshNextButton() {
     nextButton.classList.toggle("btn-secondary", !ready);
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Let players inspect each API-provided lineage and choose one for the selected species.
+// [AI-Assisted: Copilot SDK | 2026-12-03]
+// Intent: Split shared rules and lineage-specific benefits across the different API description formats.
 function openSpeciesLineageModal() {
     const data = choiceDetailData.species;
     const lineages = data?.speciesSubspecies || [];
     speciesLineageOptions.replaceChildren();
+    speciesLineageSharedRules.replaceChildren();
+
+    const lineageTraits = (data.speciesTraits || []).filter((trait) => (
+        lineages.length > 0
+        && lineages.some(({ subspecies }) => {
+            if (subspecies.index.startsWith(`${trait.index}-`)) {
+                return true;
+            }
+            const lineageName = subspecies.name.split(":").at(-1).trim();
+            const escapedName = lineageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return String(trait.description || "").split(/\r?\n/).some((line) => (
+                new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-](?:\\s|$)`, "i")
+                    .test(line.trim())
+            ));
+        })
+    ));
+    const sharedTraitContent = lineageTraits.map((trait) => {
+        const lines = String(trait.description || "").split(/\r?\n/);
+        const benefits = new Map();
+        let currentBenefit = null;
+        let firstBenefitLine = lines.length;
+
+        lines.forEach((line, lineIndex) => {
+            const trimmedLine = line.trim();
+            const matchingLineage = lineages.find(({ subspecies }) => {
+                const lineageName = subspecies.name.split(":").at(-1).trim();
+                const escapedName = lineageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                return new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-](?:\\s|$)`, "i").test(trimmedLine);
+            });
+
+            if (matchingLineage) {
+                firstBenefitLine = Math.min(firstBenefitLine, lineIndex);
+                currentBenefit = matchingLineage.subspecies.index;
+                const escapedName = matchingLineage.subspecies.name.split(":").at(-1).trim()
+                    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const prefix = new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-]\\s*`, "i");
+                const isDamageTypeRow = trait.name === "Draconic Ancestry"
+                    && new RegExp(`^${escapedName}\\s*/\\s*`, "i").test(trimmedLine);
+                let benefitText = trimmedLine.replace(prefix, "").trim();
+                if (isDamageTypeRow) {
+                    benefitText = `Damage type: ${benefitText}`;
+                }
+                benefits.set(currentBenefit, benefitText ? [benefitText] : []);
+            } else if (currentBenefit && trimmedLine) {
+                benefits.get(currentBenefit).push(trimmedLine);
+            }
+        });
+
+        return {
+            trait,
+            sharedDescription: firstBenefitLine === lines.length
+                ? trait.description
+                : lines.slice(0, firstBenefitLine).join("\n").trim(),
+            benefits: new Map([...benefits].map(([index, benefitLines]) => [
+                index,
+                benefitLines.join("\n").trim()
+            ]))
+        };
+    });
+    const visibleSharedRules = sharedTraitContent.filter(({ sharedDescription }) => sharedDescription);
+    speciesLineageSharedRules.classList.toggle("d-none", !visibleSharedRules.length);
+    if (visibleSharedRules.length) {
+        const sharedHeading = document.createElement("h3");
+        sharedHeading.className = "h5";
+        sharedHeading.textContent = "Shared rules";
+        speciesLineageSharedRules.append(sharedHeading);
+        visibleSharedRules.forEach(({ trait, sharedDescription }) => {
+            const traitHeading = document.createElement("h4");
+            traitHeading.className = "h6";
+            traitHeading.textContent = trait.name;
+            const traitDescription = document.createElement("p");
+            traitDescription.className = "mb-2";
+            traitDescription.style.whiteSpace = "pre-line";
+            traitDescription.textContent = sharedDescription || "No description provided by the API.";
+            speciesLineageSharedRules.append(traitHeading, traitDescription);
+        });
+    }
 
     lineages.forEach(({ subspecies, traits }) => {
         const entry = document.createElement("article");
@@ -647,54 +731,78 @@ function openSpeciesLineageModal() {
 
         const isSelected = selectedSpeciesLineage?.speciesIndex === data.species.index
             && selectedSpeciesLineage.subspeciesIndex === subspecies.index;
-        const chooseButton = document.createElement("button");
-        chooseButton.className = "btn btn-primary btn-sm";
-        chooseButton.type = "button";
-        chooseButton.textContent = isSelected ? "Selected" : "Choose";
-        chooseButton.disabled = isSelected;
-        chooseButton.addEventListener("click", () => {
+        const selectLabel = document.createElement("label");
+        selectLabel.className = "lineage-select-control";
+        const selectInput = document.createElement("input");
+        selectInput.type = "radio";
+        selectInput.name = "species-lineage-choice";
+        selectInput.value = subspecies.index;
+        selectInput.checked = isSelected;
+        selectInput.setAttribute("aria-label", `Select ${subspecies.name}`);
+        selectInput.addEventListener("change", () => {
             selectedSpeciesLineage = {
                 speciesIndex: data.species.index,
                 subspeciesIndex: subspecies.index
             };
             refreshChoiceControls("species");
-            renderChoiceGroups();
-            bootstrap.Modal.getOrCreateInstance(speciesLineageModal).hide();
+            speciesLineageOptions.querySelectorAll(".lineage-select-control").forEach((label) => {
+                const radio = label.querySelector("input");
+                const selected = radio.value === subspecies.index;
+                radio.checked = selected;
+                label.querySelector("span").textContent = selected ? "Selected" : "Select";
+            });
+            if (currentCharacterData) {
+                renderChoiceGroups();
+            }
         });
-        heading.append(name, chooseButton);
+        const selectText = document.createElement("span");
+        selectText.textContent = isSelected ? "Selected" : "Select";
+        selectLabel.append(selectInput, selectText);
+        heading.append(name, selectLabel);
         entry.append(heading);
 
-        const details = document.createElement("details");
-        details.className = "mt-2";
-        const summary = document.createElement("summary");
-        summary.className = "small";
-        summary.textContent = "Find more about this lineage";
-        details.append(summary);
+        const benefitDescriptions = sharedTraitContent
+            .map(({ benefits }) => benefits.get(subspecies.index))
+            .filter(Boolean);
+        const benefitDescription = document.createElement("p");
+        benefitDescription.className = "mt-2 mb-0";
+        const apiBenefit = benefitDescriptions.join("\n");
+        const hasBriefBenefit = benefitDescriptions.some((description) => description.length <= 50);
+        const uniqueTraitDescriptions = benefitDescriptions.length ? [] : traits
+            .map((trait) => trait.description)
+            .filter(Boolean)
+            .filter((description) => !apiBenefit.includes(description));
+        benefitDescription.textContent = [apiBenefit, ...uniqueTraitDescriptions].filter(Boolean).join("\n");
+        if (benefitDescription.textContent) {
+            benefitDescription.style.whiteSpace = "pre-line";
+            entry.append(benefitDescription);
+        }
 
-        (data.speciesTraits || [])
-            .filter((trait) => subspecies.index.startsWith(`${trait.index}-`))
-            .forEach((trait) => appendApiDisclosure(
+        const additionalTraits = !benefitDescriptions.length || hasBriefBenefit
+            ? traits.filter((trait) => (
+                trait.description && !benefitDescription.textContent.includes(trait.description)
+            ))
+            : [];
+        if (additionalTraits.length || subspecies.description) {
+            const details = document.createElement("details");
+            details.className = "mt-2";
+            const summary = document.createElement("summary");
+            summary.className = "small";
+            summary.textContent = "Find more about this lineage";
+            details.append(summary);
+            additionalTraits.forEach((trait) => appendApiDisclosure(
                 details,
-                `${trait.name} (shared rules)`,
+                `${trait.level ? `Level ${trait.level}: ` : ""}${trait.name}`,
                 trait.description || "No description provided by the API."
             ));
-        traits.forEach((trait) => appendApiDisclosure(
-            details,
-            `${trait.level ? `Level ${trait.level}: ` : ""}${trait.name}`,
-            trait.description || "No description provided by the API."
-        ));
-        if (!traits.length) {
-            const emptyMessage = document.createElement("p");
-            emptyMessage.className = "small text-body-secondary mt-2 mb-0";
-            emptyMessage.textContent = subspecies.description || "No additional lineage details are listed by the API.";
-            details.append(emptyMessage);
-        } else if (subspecies.description) {
-            const description = document.createElement("p");
-            description.className = "small text-body-secondary mt-2 mb-0";
-            description.textContent = subspecies.description;
-            details.append(description);
+            if (subspecies.description) {
+                const description = document.createElement("p");
+                description.className = "small text-body-secondary mt-2 mb-0";
+                description.textContent = subspecies.description;
+                details.append(description);
+            }
+            entry.append(details);
         }
-        entry.append(details);
         speciesLineageOptions.append(entry);
     });
 

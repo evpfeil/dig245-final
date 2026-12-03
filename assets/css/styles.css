@@ -422,9 +422,9 @@ body {
 
 #character-page .choice-card-heading .card-title {
     color: var(--guide-red) !important;
-    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 1rem;
-    font-weight: 400;
+    font-weight: 700;
 }
 
 #character-page .choice-image-space {
@@ -929,12 +929,81 @@ body {
     color: #f0efed;
 }
 
+#selection-options.choice-options-list,
+#species-lineage-options.choice-options-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1rem;
+}
+
+#selection-options .choice-option,
+#species-lineage-options .choice-option {
+    min-width: 0;
+    padding: 1rem;
+}
+
+#selection-options .choice-option > div:first-child,
+#species-lineage-options .choice-option > div:first-child {
+    align-items: flex-start !important;
+}
+
 #selection-options .choice-option h3,
-#species-lineage-options .choice-option h3,
-#selection-options details summary,
-#species-lineage-options details summary {
+#species-lineage-options .choice-option h3 {
     color: var(--guide-red);
-    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+#selection-options details summary,
+#species-lineage-options details summary,
+#selection-options .choice-option .small,
+#species-lineage-options .choice-option .small,
+#point-buy-info .modal-body h3 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+#selection-options .choice-option details,
+#species-lineage-options .choice-option details {
+    margin-top: 0.75rem;
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-03]
+   Intent: Give lineage rules and feature descriptions readable line lengths and spacing. */
+#species-lineage-shared-rules,
+#species-lineage-options .choice-option {
+    line-height: 1.5;
+}
+
+#species-lineage-shared-rules p,
+#species-lineage-options .choice-option > p {
+    font-size: 1rem;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+@media (max-width: 767.98px) {
+    #species-lineage-options.choice-options-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    #species-lineage-options .choice-option {
+        padding: 0.85rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    #selection-options.choice-options-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    #selection-options .choice-option {
+        padding: 0.85rem;
+    }
 }
 
 #selection-options .btn-primary,
@@ -992,7 +1061,7 @@ body {
    Intent: Expand the choice screen across the viewport and give each proficiency source an equal-sized panel. */
 #character-page {
     display: grid !important;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     width: 100%;
     max-width: none !important;
     height: 100dvh !important;
@@ -1242,7 +1311,7 @@ body {
 
 @media (max-width: 575.98px) {
     #character-page .species-lineage-button {
-        overflow-wrap: normal;
+        overflow-wrap: anywhere;
         word-break: normal;
     }
 }
@@ -1493,9 +1562,10 @@ body {
 /* [AI-Assisted: Copilot SDK | 2026-12-01]
    Intent: Equalize choice-card image areas, hide lineage until species selection, and keep score controls within their tiles. */
 #character-page .choice-card-footer {
-    flex: 0 0 9.5rem;
-    height: 9.5rem;
-    padding-bottom: calc(clamp(0.5rem, 1.5vw, 1.25rem) + 0.25rem);
+    flex: 0 0 14rem;
+    height: 14rem;
+    padding-top: 0.75rem;
+    padding-bottom: 1.15rem;
 }
 
 #character-page .choice-image-space {
@@ -1539,6 +1609,217 @@ body {
     min-width: 0;
     padding: 0;
     font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-02]
+   Intent: Highlight background-boosted scores and improve lineage, proficiency, and bonus-choice readability. */
+#point-buy-page .ability-score-number.background-bonus-one {
+    color: #0b5ed7 !important;
+}
+
+#point-buy-page .ability-score-number.background-bonus-two {
+    color: #6f42c1 !important;
+}
+
+#character-page .choice-control-panel,
+#character-page .species-info-controls,
+#character-page .species-lineage-slot {
+    min-width: 0;
+}
+
+#character-page .choice-control-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: auto minmax(2rem, 1fr) auto;
+    align-content: stretch;
+    row-gap: 0.35rem !important;
+}
+
+#character-page .choice-control-panel .choice-icon-group {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+    justify-self: end;
+    margin: 0 !important;
+}
+
+#character-page .choice-control-panel .choice-icon-button {
+    width: clamp(2rem, 3vw, 2.5rem);
+    height: clamp(2rem, 3vw, 2.5rem);
+    flex: 0 0 auto;
+}
+
+#character-page .species-lineage-slot {
+    width: 100%;
+}
+
+#character-page .species-lineage-slot:not(:has(.species-lineage-button[hidden])) {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+#character-page .species-info-controls {
+    grid-column: 1 / -1;
+}
+
+#character-page .species-info-controls + .choice-icon-group {
+    grid-row: 3;
+}
+
+#character-page .species-lineage-button {
+    display: -webkit-box;
+    box-sizing: border-box;
+    max-width: 100%;
+    font-size: clamp(0.8rem, 1.15vw, 0.95rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+#character-page .choice-control-panel > div:first-child .btn {
+    font-size: clamp(0.85rem, 1.4vw, 1rem);
+}
+
+#character-page .choice-control-panel .text-body-secondary {
+    font-size: clamp(0.85rem, 1.3vw, 1rem);
+}
+
+#character-page .choice-control-panel [data-choice-info],
+#character-page .choice-control-panel .btn-link {
+    font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+}
+
+#character-page > .d-flex:last-child > button[data-guide-info] {
+    display: inline-grid;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: 0 0 1.75rem;
+    aspect-ratio: 1;
+    place-items: center;
+    padding: 0;
+    line-height: 1;
+}
+
+@media (max-width: 575.98px) {
+    #character-page .choice-card-footer {
+        flex-basis: 15rem;
+        height: 15rem;
+    }
+}
+
+#proficiency-modal #choice-prompt {
+    font-size: 1rem;
+}
+
+#proficiency-modal #choice-groups .proficiency-source-panel > h3 {
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+}
+
+#proficiency-modal #choice-groups .granted-proficiencies-heading {
+    font-size: 1rem;
+}
+
+#proficiency-modal #choice-groups .granted-proficiencies-list,
+#proficiency-modal #choice-groups .proficiency-choice-group legend,
+#proficiency-modal #choice-groups .proficiency-choice-group > p,
+#proficiency-modal #choice-groups .proficiency-choice-group .form-check {
+    font-size: 0.95rem;
+}
+
+#proficiency-modal #choice-groups .proficiency-choice-group .form-check {
+    min-height: 1.7rem;
+}
+
+#proficiency-modal #choice-groups .proficiency-choice-group .form-check-input {
+    width: 1rem;
+    height: 1rem;
+}
+
+#proficiency-modal #background-ability-bonuses h2 {
+    font-size: 1.2rem;
+}
+
+#proficiency-modal #background-ability-bonuses p,
+#proficiency-modal #background-ability-bonuses label {
+    font-size: 0.95rem;
+}
+
+#proficiency-modal #background-ability-bonuses .form-select {
+    min-height: 2.5rem;
+    font-size: 1rem;
+}
+
+#species-lineage-shared-rules:not(.d-none) {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 1px solid #6c7373;
+    background: #050505;
+}
+
+#species-lineage-shared-rules h3 {
+    margin-bottom: 0.75rem;
+    color: var(--guide-red);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+}
+
+#species-lineage-shared-rules .selection-detail-disclosure {
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #343a40;
+}
+
+#species-lineage-options .lineage-select-control {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--guide-red);
+    color: var(--guide-ink);
+    cursor: pointer;
+    font: 700 0.9rem/1.2 Georgia, "Times New Roman", serif;
+    white-space: nowrap;
+}
+
+#species-lineage-options .lineage-select-control input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--guide-red);
+}
+
+#species-lineage-options .choice-option:has(.lineage-select-control input:checked) {
+    border-color: var(--guide-red);
+    box-shadow: inset 0 0 0 1px var(--guide-red);
+}
+
+@media (max-width: 575.98px) {
+    #proficiency-modal #choice-groups > [class*="col-"] {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    #proficiency-modal #choice-groups .proficiency-source-panel {
+        height: 14rem;
+        min-height: 14rem;
+        padding: 0.85rem;
+    }
+
+    #proficiency-modal #choice-groups fieldset {
+        padding: 0.85rem;
+    }
+
+    #proficiency-modal #choice-groups legend {
+        font-size: 1rem !important;
+    }
+
+    #proficiency-modal #choice-groups .form-check {
+        font-size: 0.95rem;
+    }
 }
 
 #point-buy-page.standard-array-mode .ability-score-controls {

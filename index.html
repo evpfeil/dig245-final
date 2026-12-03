@@ -61,9 +61,6 @@
         #species-lineage-modal .modal-footer,
         #point-buy-info .modal-header,
         #point-buy-info .modal-footer,
-        #selection-modal .modal-header .btn-close,
-        #species-lineage-modal .modal-header .btn-close,
-        #point-buy-info .modal-header .btn-close,
         #selection-modal .modal-body,
         #species-lineage-modal .modal-body,
         #point-buy-info .modal-body,
@@ -73,11 +70,6 @@
             border: 1px solid #6c757d;
             border-radius: 0.75rem;
             background: #080808;
-        }
-
-        #selection-options .choice-option + .choice-option,
-        #species-lineage-options .choice-option + .choice-option {
-            margin-top: 0.75rem;
         }
 
         #selection-options .choice-option h3,
@@ -691,10 +683,6 @@
 
 <body>
     <main id="character-page" class="container-fluid min-vh-100 d-flex flex-column p-3 p-lg-4">
-        <header class="d-flex justify-content-between align-items-center gap-3 mb-2">
-            <h1 class="h2 mb-0">Choosing</h1>
-        </header>
-
         <!-- [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Use the full viewport for three character choices and keep each selection, image placeholder, and lineage prompt visible. -->
         <section class="row g-3 flex-grow-1 align-items-stretch" aria-label="Character choices">
             <div class="col-4 d-flex">
@@ -821,10 +809,12 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title fs-5" id="species-lineage-title">Choose a lineage</h2>
+                    <button class="btn btn-outline-light rounded-circle guide-info-button" type="button" data-guide-info="Lineage" aria-label="About lineage">i</button>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="text-body-secondary">Choose a lineage to add it to your character. Expand “Find more” to read its API details.</p>
+                    <p class="text-body-secondary">Shared species rules appear first. Select a lineage below, and expand its details to review lineage-specific traits.</p>
+                    <section id="species-lineage-shared-rules" class="d-none" aria-label="Shared lineage rules"></section>
                     <div id="species-lineage-options" class="choice-options-list" aria-live="polite"></div>
                 </div>
             </div>
@@ -1073,10 +1063,6 @@
                     <h3 class="h6">Standard Array</h3>
                     <p>Standard Array uses the fixed scores 15, 14, 13, 12, 10, and 8. Assign each score to one ability; each score can be used once. It is quicker than Point Buy, but offers fewer combinations. No points are spent in this mode.</p>
                     <p>Both methods set scores before any applicable character creation bonuses.</p>
-                    <h3 class="h6">Subraces and Variants</h3>
-                    <p>Subraces must be chosen for a race. Variants are considered optional. Currently Half-Elves, Humans, Orcs, and Tieflings have optional racial Variants. Other races that have no Subrace or Variant include Aarakocra, Bugbear, Centaur, Changeling, Dragonborn, Firbolg, Goblin, Goliath, Grung, Half-Orc, Hobgoblin, Kalashtar, Kenku, Kobold, Leonin, Lizardfolk, Locathah, Loxodon, Minotaur, Orc, Satyr, Simic Hybrid, Tabaxi, Tortle, Triton, Vedalken, Warforged, and Yuan-Ti Pureblood.</p>
-                    <h3 class="h6">Ask</h3>
-                    <p>Always ask your DM first before picking a race, especially a non-standard race or subrace. Some races, a Loxodon as an example, require the character to come from a different world setting than the traditional Forgotten Realms.</p>
                 </div>
             </div>
         </div>
