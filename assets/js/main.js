@@ -310,15 +310,15 @@ let latestCharacterRequest = 0;
 async function fetchApi(path) {
     const requestUrl = path.startsWith("http")
         ? path
-        : new URL(path, API_ORIGIN).toString(); // Resolve API-provided relative URLs against the API host.
+        : new URL(path, API_ORIGIN).toString();
 
     if (!apiRequestCache.has(requestUrl)) {
         const request = (async () => {
-            const response = await fetch(requestUrl); // Send an HTTP GET request for this resource.
-            if (!response.ok) { // Stop and report the HTTP status if the server rejected the request.
+            const response = await fetch(requestUrl);
+            if (!response.ok) {
                 throw new Error(`Request failed (${response.status}) for ${requestUrl}`);
             }
-            return response.json(); // Parse the successful response body as JSON data.
+            return response.json();
         })();
         apiRequestCache.set(requestUrl, request);
     }
@@ -433,10 +433,10 @@ function createAdditionalBackgroundData(backgroundEntry) {
 // Intent: Load 2024 option collections and initialize the selection and randomizer controls.
 async function loadResourceLists() {
     const [speciesPayload, classPayload, backgroundPayload, proficiencyPayload] = await Promise.all([
-        fetchApi(`${API_ROOT}/species`), // GET the species index, which lists species names and detail URLs.
-        fetchApi(`${API_ROOT}/classes`), // GET the class index, which lists class names and detail URLs.
-        fetchApi(`${API_ROOT}/backgrounds`), // GET the background index, which lists background names and detail URLs.
-        fetchApi(`${API_ROOT}/proficiencies`) // GET proficiency references used to identify skills, tools, armor, and weapons.
+        fetchApi(`${API_ROOT}/species`),
+        fetchApi(`${API_ROOT}/classes`),
+        fetchApi(`${API_ROOT}/backgrounds`),
+        fetchApi(`${API_ROOT}/proficiencies`)
     ]);
 
     populateSelect(selects.species, readResults(speciesPayload, "species"), "Choose a species");
@@ -451,8 +451,8 @@ async function loadResourceLists() {
     ].sort((first, second) => first.name.localeCompare(second.name));
     populateSelect(selects.background, backgroundResources, "Choose a background");
 
-    const proficiencyList = readResults(proficiencyPayload, "proficiencies"); // Read the API's array of proficiency references.
-    proficiencyRecords = new Map(proficiencyList.map((item) => [item.index, item])); // Index each proficiency by API identifier for later lookups.
+    const proficiencyList = readResults(proficiencyPayload, "proficiencies");
+    proficiencyRecords = new Map(proficiencyList.map((item) => [item.index, item]));
     Object.values(randomButtons).forEach((button) => {
         button.disabled = false;
     });
@@ -466,13 +466,13 @@ async function loadResourceLists() {
 // Intent: Load linked species, subspecies, class, subclass, feat, and trait data for expandable selection details.
 async function fetchSelectionData(type, url) {
     if (type === "species") {
-        const species = await fetchApi(url); // GET the selected species endpoint for its traits and details.
+        const species = await fetchApi(url);
         if (!Array.isArray(species.traits)) {
             throw new Error(`The ${species.name} response did not contain a trait list.`);
         }
         const [speciesTraits, speciesSubspecies] = await Promise.all([
             Promise.all(
-            species.traits.map((trait) => fetchApi(trait.url)) // GET each referenced trait because it may grant proficiencies.
+                species.traits.map((trait) => fetchApi(trait.url))
             ),
             Promise.all((species.subspecies || []).map(async (subspeciesReference) => {
                 const subspecies = await fetchApi(subspeciesReference.url);
@@ -486,7 +486,7 @@ async function fetchSelectionData(type, url) {
     }
 
     if (type === "class") {
-        const classDetails = await fetchApi(url); // GET the selected class endpoint for its class features and choices.
+        const classDetails = await fetchApi(url);
         const subclasses = await Promise.all((classDetails.subclasses || []).map((subclass) => fetchApi(subclass.url)));
         return { classDetails, classSubclasses: subclasses };
     }
@@ -500,7 +500,7 @@ async function fetchSelectionData(type, url) {
         return createAdditionalBackgroundData(backgroundEntry);
     }
 
-    const background = await fetchApi(url); // GET the selected background endpoint and its linked feat details.
+    const background = await fetchApi(url);
     const backgroundFeat = background.feat?.url ? await fetchApi(background.feat.url) : null;
     return { background, backgroundFeat };
 }
@@ -1122,10 +1122,10 @@ function appendApiProficiencies(container, detail) {
 function appendApiChoiceDisclosure(container, choice, title) {
     const options = getChoiceOptions(choice);
     const disclosure = appendApiDisclosure(
-                container,
-                title,
-                getChoiceDescription(choice)
-            );
+        container,
+        title,
+        getChoiceDescription(choice)
+    );
     const directOptions = options.filter((option) => !option.nestedChoice).map(displayProficiencyName);
     appendApiList(disclosure, directOptions);
     options.filter((option) => option.nestedChoice).forEach((option) => (
@@ -1964,7 +1964,6 @@ function setScoreMethod(method) {
         ? "Drag a score to an ability, or tap a score then an ability. Use each score once."
         : "Spend 27 points on scores 8 to 15. Use the i buttons for ability and skill details.";
     pointBuyStatus.textContent = "";
-    finishPointBuyButton.textContent = "Continue to backstory";
     renderPointBuy();
 }
 
@@ -2389,7 +2388,6 @@ function updateArmorPreview() {
         return;
     }
 
-    const armor = ARMOR_OPTIONS[armorChoiceSelect.value] || ARMOR_OPTIONS.unarmored;
     renderArmorChoiceList();
     armorClassPreview.textContent = `Armor Class: ${getArmorClass()}`;
     armorProficiencyWarning.textContent = getArmorWarnings(armorChoiceSelect.value).join(" ");
