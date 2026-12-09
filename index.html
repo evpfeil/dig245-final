@@ -679,7 +679,48 @@
 </head>
 
 <body>
-    <main id="character-page" class="container-fluid min-vh-100 d-flex flex-column p-3 p-lg-4">
+    <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Introduce the character-creation steps before players begin. -->
+    <main id="welcome-page" class="container-fluid min-vh-100 d-flex flex-column justify-content-center gap-4 p-3 p-lg-4">
+        <header class="text-center">
+            <p class="text-uppercase fw-semibold mb-2">A guided character creator</p>
+            <h1 class="display-4">Create your character</h1>
+            <p class="lead text-body-secondary mx-auto">Build a 2024 D&amp;D character one step at a time. Review each choice before moving on.</p>
+        </header>
+        <section class="welcome-steps" aria-labelledby="welcome-steps-title">
+            <h2 id="welcome-steps-title" class="h3 mb-3">What you’ll do</h2>
+            <ol class="list-group list-group-numbered">
+                <li class="list-group-item"><strong>Choose your character:</strong> Select a species, class, and background.</li>
+                <li class="list-group-item"><strong>Choose proficiencies:</strong> Review what your choices grant and make any required selections.</li>
+                <li class="list-group-item"><strong>Set ability scores:</strong> Assign the Standard Array, or switch to Point Buy.</li>
+                <li class="list-group-item"><strong>Add details:</strong> Name your character, choose equipment, and add a backstory.</li>
+            </ol>
+        </section>
+        <div class="d-flex justify-content-center gap-2">
+            <button id="start-character-creation" class="btn btn-primary" type="button">Start creating</button>
+            <button id="open-about-page" class="btn btn-outline-secondary" type="button">About</button>
+        </div>
+    </main>
+
+    <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Provide a separate, intentionally blank About screen from the opening page. -->
+    <main id="about-page" class="container-fluid min-vh-100 d-none flex-column justify-content-center align-items-center gap-3 p-3 p-lg-4">
+        <h1 class="h2">About</h1>
+        <button id="back-to-welcome" class="btn btn-outline-secondary" type="button">Back</button>
+    </main>
+
+    <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Reuse an accessible progress and page-guidance control throughout character creation. -->
+    <template id="workflow-progress-template">
+        <nav class="workflow-progress" aria-label="Character creation progress">
+            <button class="workflow-progress-toggle" type="button" aria-expanded="false">
+                <span class="workflow-progress-label"></span>
+                <span class="workflow-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="4">
+                    <span class="workflow-progress-fill"></span>
+                </span>
+            </button>
+            <p class="workflow-progress-description" hidden></p>
+        </nav>
+    </template>
+
+    <main id="character-page" class="container-fluid min-vh-100 d-flex flex-column p-3 p-lg-4 d-none" data-workflow-step="1">
         <!-- [AI-Assisted: Copilot SDK | 2026-12-01] Intent: Use the full viewport for three character choices and keep each selection, image placeholder, and lineage prompt visible. -->
         <section class="row g-3 flex-grow-1 align-items-stretch" aria-label="Character choices">
             <div class="col-4 d-flex">
@@ -833,7 +874,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <section id="proficiency-page" aria-label="Proficiency choices">
+                    <section id="proficiency-page" aria-label="Proficiency choices" data-workflow-step="2">
                         <p id="choice-prompt" class="text-body-secondary">Your class, background, and species may grant proficiency choices.</p>
                         <div id="choice-groups" class="row g-3">
                             <div class="col-4">
@@ -876,25 +917,25 @@
         </div>
     </div>
 
-    <main id="point-buy-page" class="container-fluid min-vh-100 d-none flex-column p-3 p-lg-4">
+    <main id="point-buy-page" class="container-fluid min-vh-100 d-none flex-column p-3 p-lg-4" data-workflow-step="3">
         <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <h1 id="ability-score-page-title" class="h2 mb-0">Point Buy</h1>
+            <h1 id="ability-score-page-title" class="h2 mb-0">Standard Array</h1>
             <fieldset class="ability-score-method-selector">
                 <legend>Ability score method</legend>
                 <div class="btn-group" role="group" aria-label="Choose ability score method">
-                    <input class="btn-check" type="radio" name="score-method" id="method-point-buy" value="point-buy" checked>
-                    <label class="btn btn-outline-primary" for="method-point-buy">Point Buy</label>
-                    <input class="btn-check" type="radio" name="score-method" id="method-standard-array" value="standard-array">
+                    <input class="btn-check" type="radio" name="score-method" id="method-standard-array" value="standard-array" checked>
                     <label class="btn btn-outline-primary" for="method-standard-array">Standard Array</label>
+                    <input class="btn-check" type="radio" name="score-method" id="method-point-buy" value="point-buy">
+                    <label class="btn btn-outline-primary" for="method-point-buy">Point Buy</label>
                 </div>
             </fieldset>
             <div class="d-flex align-items-center gap-2">
-                <output id="points-remaining" class="fs-5 fw-semibold" aria-live="polite">Points Left: 27</output>
+                <output id="points-remaining" class="fs-5 fw-semibold" aria-live="polite">Standard Array</output>
                 <button id="point-buy-info-button" class="btn btn-outline-secondary rounded-circle" type="button" aria-label="Point buy and race rules">i</button>
             </div>
         </header>
 
-        <p id="score-method-description" class="text-body-secondary mb-0">Spend 27 points on scores 8 to 15. Use the i buttons for ability and skill details.</p>
+        <p id="score-method-description" class="text-body-secondary mb-0">Drag a score to an ability, or tap a score then an ability. Use each score once.</p>
         <!-- [AI-Assisted: Copilot SDK | 2026-11-10] Intent: Provide a top row of Standard Array blocks to drag into ability score tiles. -->
         <div id="standard-array-scores" class="d-none" role="group" aria-label="Standard Array score blocks"></div>
         <section id="ability-scores" class="row g-3 flex-grow-1" aria-label="Ability scores"></section>
@@ -906,7 +947,7 @@
     </main>
 
     <!-- [AI-Generated: Copilot SDK | 2026-11-06] Intent: Collect character identity, armor, and backstory before generating the sheet. -->
-    <main id="backstory-page" class="container-fluid d-none p-3 p-lg-4">
+    <main id="backstory-page" class="container-fluid d-none p-3 p-lg-4" data-workflow-step="4">
         <header class="d-flex justify-content-between align-items-center gap-3 mb-4">
             <div>
                 <p class="text-uppercase fw-semibold mb-1">Character creation · Step 4</p>
@@ -1025,7 +1066,7 @@
     </main>
 
     <!-- [AI-Assisted: Copilot SDK | 2026-12-02] Intent: Show the character's values in an unstyled HTML document. -->
-    <main id="character-sheet-page" class="d-none">
+    <main id="character-sheet-page" class="d-none" data-workflow-step="4">
         <button id="edit-character-details" type="button">Edit details</button>
         <button id="edit-ability-scores" type="button">Edit ability scores</button>
         <button id="print-character-sheet" type="button">Print sheet</button>

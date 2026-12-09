@@ -894,7 +894,7 @@ body {
    Intent: Expand the choice screen across the viewport and give each proficiency source an equal-sized panel. */
 #character-page {
     display: grid !important;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     width: 100%;
     max-width: none !important;
     height: 100dvh !important;
@@ -1153,7 +1153,7 @@ body {
    Intent: Make point buy a full-viewport workspace and expose both score methods without opening the rules dialog. */
 #point-buy-page {
     display: grid !important;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
     gap: clamp(0.35rem, 1.2vh, 0.9rem);
     width: 100%;
     max-width: none;
@@ -1179,7 +1179,7 @@ body {
 }
 
 #point-buy-page > header h1 {
-    font-size: clamp(1.25rem, 2.8vw, 2.25rem);
+    font-size: clamp(1.4rem, 3vw, 2.5rem);
 }
 
 #point-buy-page .ability-score-method-selector {
@@ -1194,12 +1194,12 @@ body {
     width: auto;
     margin: 0 0 0.25rem;
     color: #b7b7b7 !important;
-    font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+    font-size: clamp(0.8rem, 1.3vw, 1rem);
 }
 
 #point-buy-page .ability-score-method-selector .btn {
     padding: clamp(0.3rem, 0.7vw, 0.55rem) clamp(0.55rem, 1.1vw, 1rem);
-    font-size: clamp(0.75rem, 1.3vw, 1rem);
+    font-size: clamp(0.85rem, 1.4vw, 1.1rem);
 }
 
 #point-buy-page > header > .d-flex {
@@ -1207,7 +1207,7 @@ body {
 }
 
 #point-buy-page > header .fs-5 {
-    font-size: clamp(1rem, 2.1vw, 1.75rem) !important;
+    font-size: clamp(1.1rem, 2.2vw, 1.9rem) !important;
 }
 
 #point-buy-page #point-buy-info-button {
@@ -1220,7 +1220,7 @@ body {
     width: 100%;
     margin: 0;
     color: #b7b7b7 !important;
-    font-size: clamp(0.8rem, 1.3vw, 1rem);
+    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
 }
 
 #point-buy-page > #standard-array-scores {
@@ -1238,7 +1238,7 @@ body {
 }
 
 #point-buy-page:has(> #standard-array-scores:not(.d-none)) {
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
 }
 
 #point-buy-page .standard-array-score {
@@ -1250,7 +1250,7 @@ body {
     border-radius: 0.5rem;
     background: #b9d1cb;
     color: #171a19;
-    font-size: clamp(1rem, 2.3vw, 1.75rem);
+    font-size: clamp(1.1rem, 2.5vw, 1.9rem);
     font-weight: 700;
 }
 
@@ -1295,20 +1295,20 @@ body {
 }
 
 #point-buy-page .ability-score-abbreviation {
-    font-size: clamp(1rem, 2.5vw, 2rem);
+    font-size: clamp(1.1rem, 2.8vw, 2.2rem);
 }
 
 #point-buy-page .ability-score-value {
     width: clamp(4rem, 8vh, 6rem);
     height: clamp(4rem, 8vh, 6rem);
     border-radius: 0.75rem;
-    font-size: clamp(2rem, 5vh, 3.25rem);
+    font-size: clamp(2.2rem, 5.5vh, 3.5rem);
 }
 
 #point-buy-page .ability-score-modifier {
     top: 0.3rem;
     right: 0.4rem;
-    font-size: clamp(0.7rem, 1.3vw, 1rem);
+    font-size: clamp(0.75rem, 1.4vw, 1.1rem);
 }
 
 #point-buy-page .ability-score-controls {
@@ -1327,7 +1327,7 @@ body {
     width: 100%;
     min-height: 1.25rem;
     margin: 0;
-    font-size: clamp(0.8rem, 1.3vw, 1rem);
+    font-size: clamp(0.9rem, 1.4vw, 1.1rem);
 }
 
 #point-buy-page > div:last-child {
@@ -1339,7 +1339,7 @@ body {
 
 #point-buy-page > div:last-child .btn {
     padding: 0.4rem 1rem;
-    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+    font-size: clamp(0.95rem, 1.6vw, 1.2rem);
 }
 
 @media (max-width: 767.98px) {
@@ -1388,7 +1388,7 @@ body {
     #point-buy-page .ability-score-value {
         width: clamp(3rem, 8vh, 4rem);
         height: clamp(3rem, 8vh, 4rem);
-        font-size: clamp(1.5rem, 7vw, 2rem);
+        font-size: clamp(1.7rem, 8vw, 2.2rem);
     }
 }
 
@@ -1687,4 +1687,101 @@ body {
         --ability-control-size: clamp(0.85rem, 3.4vw, 1.1rem);
         --ability-control-gap: 0.1rem;
     }
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-04]
+   Intent: Add a welcoming start, concise progress guidance, and more readable score controls. */
+#welcome-page,
+#about-page {
+    display: flex;
+    width: min(100%, 56rem);
+    min-height: 100dvh;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.25rem, 4vh, 2.5rem);
+    color: #f0efed;
+}
+
+#welcome-page header {
+    text-align: center;
+}
+
+#welcome-page .lead {
+    max-width: 44rem;
+    margin-inline: auto;
+}
+
+#welcome-page .list-group-item {
+    border-color: #495057;
+    background: #020202;
+    color: #f0efed;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+}
+
+#welcome-page #start-character-creation {
+    border-color: var(--guide-red);
+    background: var(--guide-red);
+    color: #fff;
+}
+
+#about-page {
+    align-items: center;
+}
+
+#about-page.d-none {
+    display: none !important;
+}
+
+.workflow-progress {
+    width: 100%;
+}
+
+.workflow-progress-toggle {
+    display: grid;
+    width: 100%;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #6c757d;
+    background: #020202;
+    color: #f0efed;
+    text-align: left;
+}
+
+.workflow-progress-toggle:hover,
+.workflow-progress-toggle:focus-visible {
+    border-color: var(--guide-red);
+}
+
+.workflow-progress-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.workflow-progress-track {
+    height: 0.35rem;
+    overflow: hidden;
+    background: #495057;
+}
+
+.workflow-progress-fill {
+    display: block;
+    height: 100%;
+    background: var(--guide-red);
+}
+
+.workflow-progress-description {
+    margin: 0.35rem 0 0;
+    padding: 0.5rem 0.65rem;
+    border-left: 2px solid var(--guide-red);
+    background: #020202;
+    color: #f0efed;
+    font-size: 0.95rem;
+}
+
+#proficiency-page .workflow-progress {
+    margin-bottom: 0.75rem;
+}
+
+#point-buy-page > .workflow-progress {
+    width: 100%;
 }

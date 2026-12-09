@@ -174,6 +174,9 @@ const infoButtons = {
     class: document.querySelector('[data-choice-info="class"]'),
     background: document.querySelector('[data-choice-info="background"]')
 };
+const welcomePage = document.querySelector("#welcome-page");
+const aboutPage = document.querySelector("#about-page");
+const workflowProgressTemplate = document.querySelector("#workflow-progress-template");
 const speciesLineageButton = document.querySelector("#species-lineage-button");
 const speciesLineageModal = document.querySelector("#species-lineage-modal");
 const speciesLineageOptions = document.querySelector("#species-lineage-options");
@@ -193,13 +196,14 @@ const backgroundChoiceGroupsElement = document.querySelector("#background-choice
 const choiceStatus = document.querySelector("#choice-status");
 const finishButton = document.querySelector("#finish-button");
 const savingThrowsValues = document.querySelector("#saving-throws-values");
+const welcomeButton = document.querySelector("#start-character-creation");
 const characterPage = document.querySelector("#character-page");
 const proficiencyPage = document.querySelector("#proficiency-page");
 const proficiencyModal = document.querySelector("#proficiency-modal");
 const pointBuyPage = document.querySelector("#point-buy-page");
 const backstoryPage = document.querySelector("#backstory-page");
 const characterSheetPage = document.querySelector("#character-sheet-page");
-let activeWorkflowPage = characterPage;
+let activeWorkflowPage = welcomePage;
 const abilityScoresElement = document.querySelector("#ability-scores");
 const standardArrayPool = document.querySelector("#standard-array-scores");
 const abilityScorePageTitle = document.querySelector("#ability-score-page-title");
@@ -272,7 +276,7 @@ const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 let selectedStandardArrayScore = null;
 let backgroundBonusMode = "two-one";
 let backgroundBonusAssignments = { two: "", one: "" };
-let scoreMethod = "point-buy";
+let scoreMethod = "standard-array";
 const POINT_BUY_BUDGET = 27;
 const POINT_COSTS = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const ARMOR_OPTIONS = {
@@ -304,6 +308,56 @@ const selectedStartingEquipment = new Map();
 let additionalWeaponName = "";
 let weaponChoiceRequestId = 0;
 let latestCharacterRequest = 0;
+
+// [AI-Generated: Copilot SDK | 2026-12-04]
+// Intent: Give each creation screen concise instructions accessible from its progress bar.
+const WORKFLOW_STEPS = [
+    {
+        title: "Choose your character",
+        description: "Choose a species, class, and background. If your species has lineages, select one before continuing."
+    },
+    {
+        title: "Choose proficiencies",
+        description: "Review granted proficiencies, make each required selection, and assign the background ability bonuses."
+    },
+    {
+        title: "Set ability scores",
+        description: "Assign every Standard Array score, or switch to Point Buy and spend all 27 points. Complete any background bonuses."
+    },
+    {
+        title: "Add character details",
+        description: "Enter a character name, review armor and equipment, then generate your character sheet."
+    }
+];
+
+// [AI-Assisted: Copilot SDK | 2026-12-04]
+// Intent: Add a compact, clickable progress and guidance control to a workflow screen.
+function addWorkflowProgress(page) {
+    const step = Number(page.dataset.workflowStep);
+    const { title, description } = WORKFLOW_STEPS[step - 1];
+    const progress = workflowProgressTemplate.content.firstElementChild.cloneNode(true);
+    const toggle = progress.querySelector(".workflow-progress-toggle");
+    const label = progress.querySelector(".workflow-progress-label");
+    const fill = progress.querySelector(".workflow-progress-fill");
+    const guidance = progress.querySelector(".workflow-progress-description");
+
+    guidance.id = `${page.id}-progress-guidance`;
+    guidance.textContent = description;
+    label.textContent = `Step ${step} of ${WORKFLOW_STEPS.length} · ${title}`;
+    toggle.setAttribute("aria-controls", guidance.id);
+    toggle.setAttribute("aria-label", `Step ${step} of ${WORKFLOW_STEPS.length}: ${title}. Show or hide instructions.`);
+    fill.style.width = `${step / WORKFLOW_STEPS.length * 100}%`;
+    toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        toggle.setAttribute("aria-expanded", String(!expanded));
+        guidance.hidden = expanded;
+    });
+
+    page.prepend(progress);
+}
+
+[characterPage, proficiencyPage, pointBuyPage, backstoryPage, characterSheetPage]
+    .forEach(addWorkflowProgress);
 
 // [AI-Assisted: Copilot SDK | 2026-11-06]
 // Intent: Request a 2024 API resource and report unsuccessful HTTP responses.
@@ -1317,7 +1371,11 @@ function getGrantedProficienciesByCategory() {
 
 // [AI-Assisted: Copilot SDK | 2026-12-01]
 // Intent: Keep equal source panels visible, including when a source grants no selectable proficiencies.
-function renderChoiceGroups() {
+function renderChoiceGroups(preserveScroll = false) {
+    const scrollPositions = preserveScroll
+        ? [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
+            .map((element) => element.scrollTop)
+        : [];
     clearRenderedChoiceGroups();
     renderBackgroundBonusControls();
     const groups = getChoiceGroups();
@@ -1469,7 +1527,7 @@ function renderChoiceGroups() {
                     }
 
                     selectedChoices.set(group.id, next);
-                    renderChoiceGroups();
+                    renderChoiceGroups(true);
                 });
 
                 wrapper.append(checkbox, label);
@@ -1488,6 +1546,12 @@ function renderChoiceGroups() {
     });
 
     updateFinishButton();
+    if (preserveScroll) {
+        [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
+            .forEach((element, index) => {
+                element.scrollTop = scrollPositions[index];
+            });
+    }
 }
 
 // [AI-Assisted: Copilot SDK | 2026-11-10]
@@ -2688,6 +2752,10 @@ async function updateCharacter() {
             }
         });
 
+        if (changedTypes.includes("species") && choiceDetailData.species?.speciesSubspecies?.length) {
+            openSpeciesLineageModal();
+        }
+
         if (completeSelection) {
             currentCharacterData = loadedData;
             renderChoiceGroups();
@@ -2805,7 +2873,7 @@ window.addEventListener("scroll", () => positionChoiceInfo(), true);
 // Intent: Show an ordinary workflow page or open the proficiency review modal.
 function showWorkflowPage(activePage) {
     activeWorkflowPage = activePage;
-    const pages = [characterPage, pointBuyPage, backstoryPage, characterSheetPage];
+    const pages = [welcomePage, aboutPage, characterPage, pointBuyPage, backstoryPage, characterSheetPage];
     pages.forEach((page) => {
         const active = page === activePage;
         page.classList.toggle("d-none", !active);
@@ -2821,6 +2889,10 @@ function showWorkflowPage(activePage) {
     bootstrap.Modal.getInstance(proficiencyModal)?.hide();
     activePage.scrollTop = 0;
 }
+
+welcomeButton.addEventListener("click", () => showWorkflowPage(characterPage));
+document.querySelector("#open-about-page").addEventListener("click", () => showWorkflowPage(aboutPage));
+document.querySelector("#back-to-welcome").addEventListener("click", () => showWorkflowPage(welcomePage));
 
 // [AI-Assisted: Copilot SDK | 2026-12-01]
 // Intent: Return to character choices when the review popup is dismissed without advancing.
