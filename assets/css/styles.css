@@ -186,6 +186,13 @@ body {
     color: #f0efed;
 }
 
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Let Step 4 use the full viewport while its Bootstrap grid adapts across screen sizes. */
+#backstory-page {
+    width: 100%;
+    max-width: none;
+}
+
 #character-page {
     max-width: 25rem !important;
     height: auto !important;
@@ -618,11 +625,6 @@ body {
     border: 1px solid #f0efed;
     border-radius: 0.75rem;
     background: #020202;
-}
-
-#point-buy-page .ability-score-column {
-    flex: 0 0 33.333333%;
-    max-width: 33.333333%;
 }
 
 #point-buy-page .ability-score-card {
@@ -1149,18 +1151,19 @@ body {
     }
 }
 
-/* [AI-Assisted: Copilot SDK | 2026-12-01]
-   Intent: Make point buy a full-viewport workspace and expose both score methods without opening the rules dialog. */
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Fill the viewport with responsive score tiles and let short layouts scroll instead of clipping. */
 #point-buy-page {
     display: grid !important;
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: repeat(6, auto);
     gap: clamp(0.35rem, 1.2vh, 0.9rem);
     width: 100%;
     max-width: none;
-    height: 100dvh !important;
-    min-height: 0;
+    height: auto !important;
+    min-height: 100dvh;
     padding: clamp(0.75rem, 2.5vw, 2rem) !important;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
     --ability-control-size: clamp(2rem, 4vw, 3.25rem);
     --ability-control-gap: clamp(0.25rem, 0.8vw, 0.65rem);
 }
@@ -1238,7 +1241,7 @@ body {
 }
 
 #point-buy-page:has(> #standard-array-scores:not(.d-none)) {
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: repeat(7, auto);
 }
 
 #point-buy-page .standard-array-score {
@@ -1257,7 +1260,7 @@ body {
 #point-buy-page > #ability-scores {
     display: flex;
     width: 100%;
-    height: 100%;
+    height: auto;
     min-height: 0;
     align-content: stretch;
     margin: 0;
@@ -1265,13 +1268,12 @@ body {
     border: 1px solid #f0efed;
     border-radius: 0.75rem;
     background: #020202;
+    overflow: visible;
 }
 
 #point-buy-page .ability-score-column {
     display: flex;
-    flex: 0 0 33.333333%;
-    max-width: 33.333333%;
-    height: 50%;
+    height: auto;
     padding: clamp(0.3rem, 1vw, 0.8rem);
 }
 
@@ -1342,9 +1344,8 @@ body {
     font-size: clamp(0.95rem, 1.6vw, 1.2rem);
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
     #point-buy-page {
-        grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
         --ability-control-size: clamp(1.75rem, 7vw, 2.5rem);
     }
 
@@ -1365,7 +1366,6 @@ body {
     }
 
     #point-buy-page .ability-score-column {
-        height: 50%;
         padding: 0.2rem;
     }
 
@@ -1376,6 +1376,14 @@ body {
     #point-buy-page .ability-score-display {
         flex-direction: column;
         gap: 0.25rem;
+    }
+
+    /* [AI-Assisted: Copilot SDK | 2026-12-12]
+       Intent: Keep ability labels above score tiles instead of overlapping them on narrow screens. */
+    #point-buy-page .ability-score-abbreviation {
+        position: static;
+        writing-mode: horizontal-tb;
+        transform: none;
     }
 }
 

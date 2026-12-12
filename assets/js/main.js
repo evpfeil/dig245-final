@@ -1621,8 +1621,8 @@ function getPointsSpent() {
     return Object.values(abilityScores).reduce((total, score) => total + POINT_COSTS[score], 0);
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-10]
-// Intent: Render ability scores, background bonuses, score tiles, and proficiency-aware controls.
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Render ability scores with Bootstrap-responsive tiles and proficiency-aware controls.
 function renderPointBuy() {
     abilityScoresElement.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((button) => {
         bootstrap.Tooltip.getInstance(button)?.dispose();
@@ -1678,7 +1678,7 @@ function renderPointBuy() {
 
     ABILITIES.forEach((ability) => {
         const column = document.createElement("div");
-        column.className = "ability-score-column col-4";
+        column.className = "ability-score-column col-12 col-sm-6 col-lg-4";
 
         const card = document.createElement("article");
         card.className = "ability-score-card d-flex flex-column";

@@ -214,11 +214,6 @@
             overscroll-behavior: contain;
         }
 
-        #point-buy-page .ability-score-column {
-            flex: 0 0 33.333333%;
-            max-width: 33.333333%;
-        }
-
         @media (max-width: 575.98px) {
             #point-buy-page {
                 --ability-control-size: 1.55rem;
@@ -957,8 +952,9 @@
             <button class="btn btn-outline-light rounded-circle" type="button" data-guide-info="Character details and backstory" aria-label="About character details and backstory">i</button>
         </header>
 
+        <!-- [AI-Assisted: Copilot SDK | 2026-12-12] Intent: Flow Step 4 panels across Bootstrap breakpoints without changing their content or styling. -->
         <form id="backstory-form" class="row g-3">
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                 <section class="card h-100" aria-labelledby="identity-title">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center gap-2">
@@ -1003,8 +999,8 @@
                 </section>
             </div>
 
-            <div class="col-12">
-                <section class="card" aria-labelledby="starting-equipment-title">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-4">
+                <section class="card h-100" aria-labelledby="starting-equipment-title">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center gap-2">
                             <h2 id="starting-equipment-title" class="h4">Starting equipment</h2>
@@ -1023,7 +1019,7 @@
                 </section>
             </div>
 
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-sm-12 col-md-6 col-lg-4">
                 <section class="card h-100" aria-labelledby="backstory-title">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-center gap-2">
