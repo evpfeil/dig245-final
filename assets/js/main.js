@@ -177,6 +177,18 @@ const infoButtons = {
 const welcomePage = document.querySelector("#welcome-page");
 const aboutPage = document.querySelector("#about-page");
 const workflowProgressTemplate = document.querySelector("#workflow-progress-template");
+const tutorialPromptModal = document.querySelector("#tutorial-prompt-modal");
+const tutorialModal = document.querySelector("#tutorial-modal");
+const tutorialCarouselElement = document.querySelector("#tutorial-carousel");
+const tutorialPreviousButton = document.querySelector("#tutorial-previous");
+const tutorialNextButton = document.querySelector("#tutorial-next");
+const tutorialFinishButton = document.querySelector("#tutorial-finish");
+const acceptTutorialButton = document.querySelector("#accept-tutorial");
+const skipTutorialButton = document.querySelector("#skip-tutorial");
+const tutorialCarousel = bootstrap.Carousel.getOrCreateInstance(tutorialCarouselElement, {
+    interval: false,
+    wrap: false
+});
 const speciesLineageButton = document.querySelector("#species-lineage-button");
 const speciesLineageModal = document.querySelector("#species-lineage-modal");
 const speciesLineageOptions = document.querySelector("#species-lineage-options");
@@ -204,6 +216,9 @@ const pointBuyPage = document.querySelector("#point-buy-page");
 const backstoryPage = document.querySelector("#backstory-page");
 const characterSheetPage = document.querySelector("#character-sheet-page");
 let activeWorkflowPage = welcomePage;
+let startTutorialAfterPrompt = false;
+let startCreationAfterPrompt = false;
+let startCreationAfterTutorial = false;
 const abilityScoresElement = document.querySelector("#ability-scores");
 const standardArrayPool = document.querySelector("#standard-array-scores");
 const abilityScorePageTitle = document.querySelector("#ability-score-page-title");
@@ -239,6 +254,55 @@ const choiceLabels = {
     class: "Class",
     background: "Background"
 };
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Match species choices to the artwork files named for each species.
+const speciesArtworkByName = new Map([
+    ["dragonborn", "dragonborn.png"],
+    ["dwarf", "dwarf.png"],
+    ["elf", "elf.png"],
+    ["gnome", "gnome.png"],
+    ["goliath", "goliath.png"],
+    ["halfling", "halfling.png"],
+    ["human", "human.png"],
+    ["orc", "orc.png"],
+    ["tiefling", "tiefling.png"]
+]);
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Match each class choice with the class artwork files added to the project.
+const classArtworkByName = new Map([
+    ["barbarian", "image 3.png"],
+    ["bard", "image 4.png"],
+    ["cleric", "image 5.png"],
+    ["druid", "image 6.png"],
+    ["fighter", "image 7.png"],
+    ["monk", "image 8.png"],
+    ["paladin", "image 9.png"],
+    ["ranger", "image 10.png"],
+    ["rogue", "image 11.png"],
+    ["sorcerer", "image 12.png"],
+    ["warlock", "image 13.png"],
+    ["wizard", "image 14.png"]
+]);
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Pair alphabetically ordered background choices with their numbered artwork files.
+const backgroundArtworkByName = new Map([
+    ["acolyte", "image 24.png"],
+    ["artisan", "image 25.png"],
+    ["charlatan", "image 26.png"],
+    ["criminal", "image 27.png"],
+    ["entertainer", "image 28.png"],
+    ["farmer", "image 29.png"],
+    ["guard", "image 30.png"],
+    ["guide", "image 31.png"],
+    ["hermit", "image 32.png"],
+    ["merchant", "image 33.png"],
+    ["noble", "image 34.png"],
+    ["sage", "image 35.png"],
+    ["sailor", "image 36.png"],
+    ["scribe", "image 37.png"],
+    ["soldier", "image 38.png"],
+    ["wayfarer", "image 39.png"]
+]);
 const renderedSelectionUrls = {
     species: "",
     class: "",
@@ -330,8 +394,8 @@ const WORKFLOW_STEPS = [
     }
 ];
 
-// [AI-Assisted: Copilot SDK | 2026-12-04]
-// Intent: Add a compact, clickable progress and guidance control to a workflow screen.
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Open the tutorial slide that matches the current workflow step.
 function addWorkflowProgress(page) {
     const step = Number(page.dataset.workflowStep);
     const { title, description } = WORKFLOW_STEPS[step - 1];
@@ -339,19 +403,12 @@ function addWorkflowProgress(page) {
     const toggle = progress.querySelector(".workflow-progress-toggle");
     const label = progress.querySelector(".workflow-progress-label");
     const fill = progress.querySelector(".workflow-progress-fill");
-    const guidance = progress.querySelector(".workflow-progress-description");
 
-    guidance.id = `${page.id}-progress-guidance`;
-    guidance.textContent = description;
     label.textContent = `Step ${step} of ${WORKFLOW_STEPS.length} · ${title}`;
-    toggle.setAttribute("aria-controls", guidance.id);
-    toggle.setAttribute("aria-label", `Step ${step} of ${WORKFLOW_STEPS.length}: ${title}. Show or hide instructions.`);
+    toggle.setAttribute("aria-label", `Step ${step} of ${WORKFLOW_STEPS.length}: ${title}. Open the tutorial slide.`);
+    toggle.setAttribute("aria-description", description);
     fill.style.width = `${step / WORKFLOW_STEPS.length * 100}%`;
-    toggle.addEventListener("click", () => {
-        const expanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!expanded));
-        guidance.hidden = expanded;
-    });
+    toggle.addEventListener("click", () => showTutorialAtStep(step));
 
     page.prepend(progress);
 }
@@ -559,20 +616,44 @@ async function fetchSelectionData(type, url) {
     return { background, backgroundFeat };
 }
 
-// [AI-Assisted: Copilot SDK | 2026-12-03]
-// Intent: Keep selected names, lineage controls, image placeholders, and Continue synchronized.
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Keep selected names, empty states, choice artwork, and Continue synchronized.
 function refreshChoiceControls(type) {
     const select = selects[type];
     const selectedOption = select.selectedOptions[0];
     const selected = Boolean(select.value);
+    const selectedName = selectedOption?.textContent.trim();
+    const artworkKey = selectedName?.toLocaleLowerCase();
+    const artworkPath = type === "class"
+        ? classArtworkByName.get(artworkKey)
+        : type === "species"
+            ? speciesArtworkByName.get(artworkKey)
+            : type === "background"
+                ? backgroundArtworkByName.get(artworkKey)
+                : undefined;
     selectedNameLabels[type].textContent = selectedOption?.textContent || `No ${type} selected`;
     infoButtons[type].disabled = !selected || renderedSelectionUrls[type] !== select.value;
-    choiceImagePlaceholders[type].textContent = selected
-        ? `${choiceLabels[type]} image: ${selectedOption.textContent}`
-        : `${choiceLabels[type]} image placeholder`;
+    if (artworkPath) {
+        const artwork = document.createElement("img");
+        artwork.className = "choice-artwork";
+        artwork.src = artworkPath;
+        artwork.alt = "";
+        choiceImagePlaceholders[type].replaceChildren(artwork);
+    } else if (selected) {
+        choiceImagePlaceholders[type].replaceChildren();
+    } else {
+        const emptyStateLabel = document.createElement("span");
+        emptyStateLabel.className = "choice-image-placeholder-label";
+        emptyStateLabel.textContent = `No ${choiceLabels[type]} selected`;
+        choiceImagePlaceholders[type].replaceChildren(emptyStateLabel);
+    }
     choiceImagePlaceholders[type].setAttribute(
         "aria-label",
-        selected ? `${choiceLabels[type]} image placeholder for ${selectedOption.textContent}` : `${choiceLabels[type]} image placeholder`
+        artworkPath
+            ? `${selectedName} ${type} artwork`
+            : selected
+                ? `${choiceLabels[type]} image placeholder for ${selectedOption.textContent}`
+                : `No ${choiceLabels[type]} selected`
     );
     if (type === "species") {
         const speciesData = choiceDetailData.species;
@@ -939,11 +1020,16 @@ function displayProficiencyName(item) {
     return (item.name || "").replace(/^(skill|tool|saving throw):\s*/i, "");
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Repair a UTF-8 apostrophe that arrives mojibaked in proficiency-choice descriptions.
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Keep proficiency-choice instructions concise because the selectable options are listed below.
 function getChoiceDescription(choice) {
-    const description = choice.desc || `Choose ${choice.choose} proficiency option(s).`;
-    return description.replaceAll("\u00e2\u20ac\u2122", "'");
+    const count = Number(choice.choose) || 0;
+    if (count === 0) {
+        return "No proficiencies to choose.";
+    }
+
+    const proficiencyLabel = count === 1 ? "proficiency" : "proficiencies";
+    return `Choose ${count} ${proficiencyLabel}.`;
 }
 
 // [AI-Assisted: Copilot SDK | 2026-11-11]
@@ -1369,13 +1455,18 @@ function getGrantedProficienciesByCategory() {
     };
 }
 
-// [AI-Assisted: Copilot SDK | 2026-12-01]
-// Intent: Keep equal source panels visible, including when a source grants no selectable proficiencies.
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Keep source panels, nested choice scroll positions, and checkbox focus stable after selections.
 function renderChoiceGroups(preserveScroll = false) {
     const scrollPositions = preserveScroll
-        ? [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
-            .map((element) => element.scrollTop)
-        : [];
+        ? {
+            columns: [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
+                .map((element) => element.scrollTop),
+            groups: new Map([...document.querySelectorAll("#choice-groups .proficiency-choice-group")]
+                .map((fieldset) => [fieldset.dataset.choiceGroupId, fieldset.scrollTop])),
+            focusedElementId: document.activeElement?.id || ""
+        }
+        : null;
     clearRenderedChoiceGroups();
     renderBackgroundBonusControls();
     const groups = getChoiceGroups();
@@ -1463,6 +1554,7 @@ function renderChoiceGroups(preserveScroll = false) {
         categoryGroups.forEach((group) => {
             const fieldset = document.createElement("fieldset");
             fieldset.className = "proficiency-choice-group";
+            fieldset.dataset.choiceGroupId = group.id;
 
             const legend = document.createElement("legend");
             legend.className = "float-none w-auto px-2 fs-6 fw-semibold d-flex align-items-center gap-2";
@@ -1547,10 +1639,25 @@ function renderChoiceGroups(preserveScroll = false) {
 
     updateFinishButton();
     if (preserveScroll) {
-        [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
-            .forEach((element, index) => {
-                element.scrollTop = scrollPositions[index];
-            });
+        const restoreScrollAndFocus = () => {
+            [speciesChoiceGroupsElement, classChoiceGroupsElement, backgroundChoiceGroupsElement]
+                .forEach((element, index) => {
+                    element.scrollTop = scrollPositions.columns[index];
+                });
+            document.querySelectorAll("#choice-groups .proficiency-choice-group")
+                .forEach((fieldset) => {
+                    fieldset.scrollTop = scrollPositions.groups.get(fieldset.dataset.choiceGroupId) || 0;
+                });
+
+            const focusedElement = scrollPositions.focusedElementId
+                ? document.getElementById(scrollPositions.focusedElementId)
+                : null;
+            if (focusedElement && !focusedElement.disabled) {
+                focusedElement.focus({ preventScroll: true });
+            }
+        };
+        restoreScrollAndFocus();
+        requestAnimationFrame(restoreScrollAndFocus);
     }
 }
 
@@ -2890,9 +2997,67 @@ function showWorkflowPage(activePage) {
     activePage.scrollTop = 0;
 }
 
-welcomeButton.addEventListener("click", () => showWorkflowPage(characterPage));
+// [AI-Assisted: Copilot SDK | 2026-12-12]
+// Intent: Display a specific tutorial slide from the top of its scrollable content.
+function showTutorialAtStep(step, startCreationAfterward = false) {
+    startCreationAfterTutorial = startCreationAfterward;
+    tutorialFinishButton.textContent = startCreationAfterward ? "Start creating" : "Close tutorial";
+    tutorialModal.querySelector(".modal-body").scrollTop = 0;
+    tutorialCarousel.to(step - 1);
+    updateTutorialNavigation(step - 1);
+    bootstrap.Modal.getOrCreateInstance(tutorialModal).show();
+}
+
+// [AI-Generated: Copilot SDK | 2026-12-12]
+// Intent: Disable slideshow controls when the first or last tutorial image is active.
+function updateTutorialNavigation(index) {
+    tutorialPreviousButton.disabled = index === 0;
+    tutorialNextButton.disabled = index === tutorialCarouselElement.querySelectorAll(".carousel-item").length - 1;
+}
+
+tutorialPreviousButton.addEventListener("click", () => tutorialCarousel.prev());
+tutorialNextButton.addEventListener("click", () => tutorialCarousel.next());
+tutorialCarouselElement.addEventListener("slid.bs.carousel", (event) => {
+    tutorialModal.querySelector(".modal-body").scrollTop = 0;
+    updateTutorialNavigation(event.to);
+});
+
+welcomeButton.addEventListener("click", () => {
+    bootstrap.Modal.getOrCreateInstance(tutorialPromptModal).show();
+});
 document.querySelector("#open-about-page").addEventListener("click", () => showWorkflowPage(aboutPage));
 document.querySelector("#back-to-welcome").addEventListener("click", () => showWorkflowPage(welcomePage));
+
+acceptTutorialButton.addEventListener("click", () => {
+    startTutorialAfterPrompt = true;
+    bootstrap.Modal.getOrCreateInstance(tutorialPromptModal).hide();
+});
+
+skipTutorialButton.addEventListener("click", () => {
+    startCreationAfterPrompt = true;
+    bootstrap.Modal.getOrCreateInstance(tutorialPromptModal).hide();
+});
+
+tutorialPromptModal.addEventListener("hidden.bs.modal", () => {
+    if (startTutorialAfterPrompt) {
+        startTutorialAfterPrompt = false;
+        showTutorialAtStep(1, true);
+    } else if (startCreationAfterPrompt) {
+        startCreationAfterPrompt = false;
+        showWorkflowPage(characterPage);
+    }
+});
+
+tutorialFinishButton.addEventListener("click", () => {
+    bootstrap.Modal.getOrCreateInstance(tutorialModal).hide();
+});
+
+tutorialModal.addEventListener("hidden.bs.modal", () => {
+    if (startCreationAfterTutorial) {
+        startCreationAfterTutorial = false;
+        showWorkflowPage(characterPage);
+    }
+});
 
 // [AI-Assisted: Copilot SDK | 2026-12-01]
 // Intent: Return to character choices when the review popup is dismissed without advancing.

@@ -247,15 +247,36 @@ body {
     font-weight: 700;
 }
 
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Give all three character-choice image panels the same muted red backdrop. */
 #character-page .choice-image-space {
     flex: 1 1 auto;
     min-height: 3rem;
     margin: 0.2rem 0.4rem;
     border: 0;
     border-radius: 0;
-    background: #c5d5d1;
-    color: #202725;
+    background: #3b2525;
+    color: #fff;
     font-size: 0;
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Keep empty-state labels legible over the muted red image-panel backgrounds. */
+#character-page .choice-image-placeholder-label {
+    color: #fff;
+    font-size: clamp(0.85rem, 1.4vw, 1.1rem);
+    font-weight: 600;
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Fit the supplied class portraits within the existing image panel without cropping them. */
+#character-page .choice-artwork {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
 }
 
 #character-page .choice-card-footer {
@@ -1697,9 +1718,64 @@ body {
     }
 }
 
-/* [AI-Assisted: Copilot SDK | 2026-12-04]
-   Intent: Add a welcoming start, concise progress guidance, and more readable score controls. */
-#welcome-page,
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Match the new home and tutorial mockup while fitting its panels to different screens. */
+#welcome-page {
+    display: grid !important;
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    margin: 0;
+    place-items: center;
+    color: #f0efed;
+}
+
+#welcome-page.d-none {
+    display: none !important;
+}
+
+.welcome-panel {
+    display: flex;
+    width: min(100%, 56rem);
+    min-height: min(28rem, calc(100dvh - 2rem));
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.5rem, 5vh, 3rem);
+    padding: clamp(1.25rem, 4vw, 3rem);
+    background: #000;
+}
+
+.welcome-title {
+    margin: 0;
+    color: var(--guide-red);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    text-align: center;
+}
+
+.welcome-actions {
+    display: grid;
+    width: min(100%, 20rem);
+    gap: clamp(1rem, 4vh, 2rem);
+}
+
+.welcome-button {
+    min-height: 3.75rem;
+    border: 2px solid #f0efed;
+    border-radius: 0;
+    background: #000;
+    color: #f0efed;
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+}
+
+.welcome-button:hover,
+.welcome-button:focus-visible {
+    border-color: var(--guide-red);
+    background: #000;
+    color: var(--guide-red);
+}
+
 #about-page {
     display: flex;
     width: min(100%, 56rem);
@@ -1707,37 +1783,124 @@ body {
     flex-direction: column;
     justify-content: center;
     gap: clamp(1.25rem, 4vh, 2.5rem);
-    color: #f0efed;
-}
-
-#welcome-page header {
-    text-align: center;
-}
-
-#welcome-page .lead {
-    max-width: 44rem;
-    margin-inline: auto;
-}
-
-#welcome-page .list-group-item {
-    border-color: #495057;
-    background: #020202;
-    color: #f0efed;
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
-}
-
-#welcome-page #start-character-creation {
-    border-color: var(--guide-red);
-    background: var(--guide-red);
-    color: #fff;
-}
-
-#about-page {
     align-items: center;
+    color: #f0efed;
 }
 
 #about-page.d-none {
     display: none !important;
+}
+
+#tutorial-prompt-modal .modal-dialog {
+    width: min(20.5rem, calc(100vw - 1rem));
+}
+
+#tutorial-prompt-modal .modal-content,
+#tutorial-modal .modal-content {
+    border: 1px solid #f0efed;
+    border-radius: 0;
+    background: #000;
+    color: #f0efed;
+}
+
+#tutorial-prompt-modal .modal-body {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+#tutorial-prompt-title {
+    color: var(--guide-red);
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+}
+
+.tutorial-prompt-actions {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 2rem;
+}
+
+.tutorial-prompt-actions .btn {
+    color: var(--guide-red);
+    font-family: "UnifrakturMaguntia", Georgia, "Times New Roman", serif;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+/* [AI-Assisted: Copilot SDK | 2026-12-12]
+   Intent: Give tutorial copy a scrollable reading area and keep the close button in its own header. */
+.tutorial-dialog {
+    width: min(96vw, 90rem);
+    max-width: none;
+}
+
+#tutorial-modal .modal-content {
+    display: flex;
+    max-height: calc(100dvh - 1rem);
+    flex-direction: column;
+}
+
+#tutorial-modal .modal-header {
+    display: flex;
+    min-height: 3.25rem;
+    flex: 0 0 3.25rem;
+    align-items: center;
+    padding: 0.6rem 1rem !important;
+}
+
+#tutorial-modal .modal-header > .btn-close {
+    position: static;
+    flex: 0 0 auto;
+    margin: 0 0 0 auto;
+}
+
+#tutorial-modal .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.75rem 1.25rem 1.25rem;
+}
+
+.tutorial-slide-image {
+    display: block;
+    width: 100%;
+    max-height: min(42dvh, 36rem);
+    margin-inline: auto;
+    object-fit: contain;
+}
+
+.tutorial-slide-copy {
+    width: min(100%, 76rem);
+    margin: clamp(1.25rem, 3vh, 2rem) auto 0.5rem;
+    color: #f0efed;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.7;
+}
+
+.tutorial-slide-heading {
+    margin-bottom: 1rem;
+    color: var(--guide-red);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+
+.tutorial-slide-copy p {
+    margin-bottom: 1.1rem;
+}
+
+#tutorial-modal .modal-footer {
+    flex: 0 0 auto;
+    padding: 0 1rem 1rem;
+}
+
+#tutorial-modal .modal-footer .btn:disabled {
+    opacity: 0.4;
+}
+
+@media (max-width: 575.98px) {
+    .tutorial-dialog {
+        width: calc(100vw - 1rem);
+        margin: 0.5rem auto;
+    }
+
+    .tutorial-slide-image {
+        max-height: 34dvh;
+    }
 }
 
 .workflow-progress {

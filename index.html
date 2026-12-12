@@ -674,26 +674,15 @@
 </head>
 
 <body>
-    <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Introduce the character-creation steps before players begin. -->
-    <main id="welcome-page" class="container-fluid min-vh-100 d-flex flex-column justify-content-center gap-4 p-3 p-lg-4">
-        <header class="text-center">
-            <p class="text-uppercase fw-semibold mb-2">A guided character creator</p>
-            <h1 class="display-4">Create your character</h1>
-            <p class="lead text-body-secondary mx-auto">Build a 2024 D&amp;D character one step at a time. Review each choice before moving on.</p>
-        </header>
-        <section class="welcome-steps" aria-labelledby="welcome-steps-title">
-            <h2 id="welcome-steps-title" class="h3 mb-3">What you’ll do</h2>
-            <ol class="list-group list-group-numbered">
-                <li class="list-group-item"><strong>Choose your character:</strong> Select a species, class, and background.</li>
-                <li class="list-group-item"><strong>Choose proficiencies:</strong> Review what your choices grant and make any required selections.</li>
-                <li class="list-group-item"><strong>Set ability scores:</strong> Assign the Standard Array, or switch to Point Buy.</li>
-                <li class="list-group-item"><strong>Add details:</strong> Name your character, choose equipment, and add a backstory.</li>
-            </ol>
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-12] Intent: Match the new landing-page mockup with a title and two centered entry choices. -->
+    <main id="welcome-page" class="container-fluid min-vh-100 d-flex justify-content-center align-items-center p-3 p-lg-4">
+        <section class="welcome-panel" aria-label="Home">
+            <h1 class="welcome-title">Website Title</h1>
+            <div class="welcome-actions">
+                <button id="start-character-creation" class="btn welcome-button" type="button">I am a Dungeon Master</button>
+                <button id="open-about-page" class="btn welcome-button" type="button">About</button>
+            </div>
         </section>
-        <div class="d-flex justify-content-center gap-2">
-            <button id="start-character-creation" class="btn btn-primary" type="button">Start creating</button>
-            <button id="open-about-page" class="btn btn-outline-secondary" type="button">About</button>
-        </div>
     </main>
 
     <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Provide a separate, intentionally blank About screen from the opening page. -->
@@ -702,16 +691,86 @@
         <button id="back-to-welcome" class="btn btn-outline-secondary" type="button">Back</button>
     </main>
 
-    <!-- [AI-Generated: Copilot SDK | 2026-12-04] Intent: Reuse an accessible progress and page-guidance control throughout character creation. -->
+    <!-- [AI-Generated: Copilot SDK | 2026-12-12] Intent: Ask whether the player wants the image-based tutorial before character creation. -->
+    <div class="modal fade" id="tutorial-prompt-modal" tabindex="-1" aria-labelledby="tutorial-prompt-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content tutorial-prompt-content">
+                <div class="modal-body">
+                    <h2 id="tutorial-prompt-title">Do you want a tutorial?</h2>
+                    <div class="tutorial-prompt-actions">
+                        <button id="accept-tutorial" class="btn" type="button">Yes</button>
+                        <button id="skip-tutorial" class="btn" type="button">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-12] Intent: Add explanatory copy below each tutorial image and keep slideshow controls clear of the artwork. -->
+    <div class="modal fade" id="tutorial-modal" tabindex="-1" aria-labelledby="tutorial-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-xl tutorial-dialog">
+            <div class="modal-content tutorial-content">
+                <div class="modal-header border-0">
+                    <h2 id="tutorial-modal-title" class="visually-hidden">Character creation tutorial</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close tutorial"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="tutorial-carousel" class="carousel slide" aria-label="Tutorial slides">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <img src="step1.png" class="tutorial-slide-image" alt="Tutorial step 1">
+                                <div class="tutorial-slide-copy">
+                                    <h3 class="tutorial-slide-heading">Select a Species, Class, and Background.</h3>
+                                    <p>Your Species determines what you Are (Human, Elf, etc.). Every species has its own distinct benefits and abilities, so make sure you choose something appropriate for the character you want to play! If a species has a subspecies, you must choose one. Subspecies grant additional perks to players, so choose wisely!</p>
+                                    <p>Your Class determines what you Do (Wizard, Barbarian, etc.). Every class does something different, so pay attention to their class features to determine what class you want to play!</p>
+                                    <p>Your Background determines what additional Skills you have from your past (Merchant, Hermit, etc.). It also supplies you with your starting materials, so choose in accordance with your character!</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img src="step2.png" class="tutorial-slide-image" alt="Tutorial step 2">
+                                <div class="tutorial-slide-copy">
+                                    <h3 class="tutorial-slide-heading">Choose Proficiencies</h3>
+                                    <p>Your character has Proficiencies. Think of these as things that your character does particularly well. If you have proficiency in a skill, you add your Proficiency Bonus to whatever roll you make with that skill.</p>
+                                    <p>Your character also has Saving Throws. You roll a saving throw if you are trying to save yourself from harm. For example, if you were to drink poison, you’d roll a Constitution saving throw to see how the poison will affect you. If you were to trigger a trap, you would roll a Dexterity saving throw to see if you could avoid falling into it.</p>
+                                    <p>Your Background provides you with bonuses to your Ability Scores. Your ability score defines your character’s ability to Do Things. A greater ability score in Strength, for example, would make you better at doing anything related to Strength.</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img src="step3.png" class="tutorial-slide-image" alt="Tutorial step 3">
+                                <div class="tutorial-slide-copy">
+                                    <h3 class="tutorial-slide-heading">Set Ability Scores</h3>
+                                    <p>Ability Scores are the numbers you use when rolling Ability Checks, Attack Rolls, and Saving Throws. The greater the Ability Score, the greater the Modifier, which you would apply to any roll you make that draws upon an ability score (most things). For example, if your Strength is 14 or 15, you add +2 to any roll you make that uses your Strength stat. If you’re a little bit stronger, and your Strength is 16 or 17, you add +3. Any ability score highlighted in blue has been boosted by your background.</p>
+                                </div>
+                            </div>
+                            <div class="carousel-item">
+                                <img src="step4.png" class="tutorial-slide-image" alt="Tutorial step 4">
+                                <div class="tutorial-slide-copy">
+                                    <h3 class="tutorial-slide-heading">Add character details</h3>
+                                    <p>Choose your armor and equipment. Your AC (Armor Class) determines how hard you are to hit. The higher the AC, the harder you are to hit. Be careful, though, as different classes have different affinities to types of armor.</p>
+                                    <p>You can also write any notes about your character's personality or other characteristics.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 justify-content-between">
+                    <button id="tutorial-previous" class="btn btn-outline-light" type="button">Previous</button>
+                    <button id="tutorial-finish" class="btn btn-outline-light" type="button">Start creating</button>
+                    <button id="tutorial-next" class="btn btn-outline-light" type="button">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [AI-Assisted: Copilot SDK | 2026-12-12] Intent: Make each workflow progress control open the matching tutorial slide. -->
     <template id="workflow-progress-template">
         <nav class="workflow-progress" aria-label="Character creation progress">
-            <button class="workflow-progress-toggle" type="button" aria-expanded="false">
+            <button class="workflow-progress-toggle" type="button">
                 <span class="workflow-progress-label"></span>
                 <span class="workflow-progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="4">
                     <span class="workflow-progress-fill"></span>
                 </span>
             </button>
-            <p class="workflow-progress-description" hidden></p>
         </nav>
     </template>
 
@@ -723,7 +782,8 @@
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Species</h2>
                     </header>
-                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="species-image-placeholder" role="img" aria-label="Species image placeholder">Species image placeholder</div>
+                    <!-- [AI-Assisted: Copilot SDK | 2026-12-12] Intent: Show an accessible white empty-state label in each muted-red image panel. -->
+                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="species-image-placeholder" role="img" aria-label="No Species selected"><span class="choice-image-placeholder-label">No Species selected</span></div>
                     <div class="card-body choice-card-footer d-flex flex-column">
                         <select id="species-select" class="d-none" aria-hidden="true" tabindex="-1" disabled>
                             <option value="">Loading species…</option>
@@ -754,7 +814,7 @@
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Class</h2>
                     </header>
-                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="class-image-placeholder" role="img" aria-label="Class image placeholder">Class image placeholder</div>
+                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="class-image-placeholder" role="img" aria-label="No Class selected"><span class="choice-image-placeholder-label">No Class selected</span></div>
                     <div class="card-body choice-card-footer d-flex flex-column">
                         <select id="class-select" class="d-none" aria-hidden="true" tabindex="-1" disabled>
                             <option value="">Loading classes…</option>
@@ -780,7 +840,7 @@
                     <header class="card-header choice-card-heading">
                         <h2 class="h4 card-title">Background</h2>
                     </header>
-                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="background-image-placeholder" role="img" aria-label="Background image placeholder">Background image placeholder</div>
+                    <div class="choice-image-space d-flex align-items-center justify-content-center text-center px-3" id="background-image-placeholder" role="img" aria-label="No Background selected"><span class="choice-image-placeholder-label">No Background selected</span></div>
                     <div class="card-body choice-card-footer d-flex flex-column">
                         <select id="background-select" class="d-none" aria-hidden="true" tabindex="-1" disabled>
                             <option value="">Loading backgrounds…</option>
@@ -945,7 +1005,6 @@
     <main id="backstory-page" class="container-fluid d-none p-3 p-lg-4" data-workflow-step="4">
         <header class="d-flex justify-content-between align-items-center gap-3 mb-4">
             <div>
-                <p class="text-uppercase fw-semibold mb-1">Character creation · Step 4</p>
                 <h1 class="h2 mb-1">Character details &amp; backstory</h1>
                 <p class="text-body-secondary mb-0">Name your character, choose what they wear, and add the details that make them yours.</p>
             </div>
