@@ -83,7 +83,6 @@ h4,
 }
 
 .guide-info-button,
-[data-guide-info].rounded-circle,
 #point-buy-info-button {
     width: 1.65rem;
     height: 1.65rem;
@@ -362,13 +361,6 @@ body {
     line-height: 1.25;
 }
 
-#character-page > .d-flex:last-child > button[data-guide-info] {
-    position: absolute;
-    right: 0;
-    width: 1rem;
-    height: 1rem;
-}
-
 #character-page .btn,
 #proficiency-modal .btn,
 #point-buy-page .btn {
@@ -434,7 +426,6 @@ body {
     box-shadow: 0 0 0 0.2rem rgb(199 48 50 / 25%);
 }
 
-#character-page [data-guide-info],
 #proficiency-modal [data-guide-info],
 #point-buy-info-button {
     display: inline-grid;
@@ -622,7 +613,7 @@ body {
 }
 
 #point-buy-page > header .fs-5 {
-    color: #f0efed;
+    color: #b7b7b7;
     font-size: 1.1rem !important;
 }
 
@@ -739,7 +730,7 @@ body {
 }
 
 #point-buy-page > #points-remaining {
-    color: #f0efed !important;
+    color: #b7b7b7 !important;
 }
 
 #point-buy-info .modal-dialog {
@@ -1036,12 +1027,6 @@ body {
     font-size: 0.9rem;
 }
 
-#character-page > .d-flex:last-child > button[data-guide-info] {
-    right: 0;
-    width: 1.5rem;
-    height: 1.5rem;
-}
-
 #choice-groups > [class*="col-"] {
     display: flex;
     min-width: 0;
@@ -1172,8 +1157,8 @@ body {
     }
 }
 
-/* [AI-Assisted: Copilot SDK | 2026-12-12]
-   Intent: Fill the viewport with responsive score tiles and let short layouts scroll instead of clipping. */
+/* [AI-Assisted: Copilot SDK | 2026-12-13]
+   Intent: Match the reference palette, keep score controls consistent across methods, and top-align red ability labels. */
 #point-buy-page {
     display: grid !important;
     grid-template-rows: repeat(6, auto);
@@ -1185,8 +1170,9 @@ body {
     padding: clamp(0.75rem, 2.5vw, 2rem) !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
-    --ability-control-size: clamp(2rem, 4vw, 3.25rem);
+    --ability-control-size: 1.5rem;
     --ability-control-gap: clamp(0.25rem, 0.8vw, 0.65rem);
+    color: #f0efed;
 }
 
 #point-buy-page.d-none {
@@ -1207,10 +1193,22 @@ body {
 }
 
 #point-buy-page .ability-score-method-selector {
+    width: 22rem;
+    max-width: 100%;
     margin: 0;
     padding: 0;
     border: 0;
     text-align: center;
+}
+
+#point-buy-page .ability-score-method-selector .btn-group {
+    display: flex;
+    width: 100%;
+}
+
+#point-buy-page .ability-score-method-selector .btn-group > .btn {
+    width: 0;
+    flex: 1 1 0;
 }
 
 #point-buy-page .ability-score-method-selector legend {
@@ -1367,7 +1365,7 @@ body {
 
 @media (max-width: 991.98px) {
     #point-buy-page {
-        --ability-control-size: clamp(1.75rem, 7vw, 2.5rem);
+        --ability-control-size: 1.5rem;
     }
 
     #point-buy-page > header {
@@ -1554,17 +1552,6 @@ body {
     font-size: clamp(0.8rem, 1.2vw, 0.95rem);
 }
 
-#character-page > .d-flex:last-child > button[data-guide-info] {
-    display: inline-grid;
-    width: 1.75rem;
-    height: 1.75rem;
-    flex: 0 0 1.75rem;
-    aspect-ratio: 1;
-    place-items: center;
-    padding: 0;
-    line-height: 1;
-}
-
 @media (max-width: 575.98px) {
     #character-page .choice-card-footer {
         flex-basis: 15rem;
@@ -1688,45 +1675,55 @@ body {
     width: 1.5rem;
 }
 
-#point-buy-page.standard-array-mode .ability-score-controls .btn {
+#point-buy-page .ability-score-controls .btn {
     flex: 0 0 1.5rem;
     width: 1.5rem;
     height: 1.5rem;
 }
 
+#point-buy-page:not(.standard-array-mode) .ability-score-controls {
+    width: min(100%, calc(3 * 1.5rem + 2 * var(--ability-control-gap)));
+}
+
 @media (max-width: 420px) {
     #point-buy-page {
-        --ability-control-size: 0.85rem;
+        --ability-control-size: 1.25rem;
         --ability-control-gap: 0.1rem;
     }
 
     #point-buy-page.standard-array-mode .ability-score-controls,
-    #point-buy-page.standard-array-mode .ability-score-controls .btn {
+    #point-buy-page .ability-score-controls .btn {
         width: 1.25rem;
     }
 
-    #point-buy-page.standard-array-mode .ability-score-controls .btn {
+    #point-buy-page .ability-score-controls .btn {
         flex-basis: 1.25rem;
         height: 1.25rem;
+    }
+
+    #point-buy-page:not(.standard-array-mode) .ability-score-controls {
+        width: min(100%, calc(3 * 1.25rem + 2 * var(--ability-control-gap)));
     }
 }
 
 @media (min-width: 420.01px) and (max-width: 767.98px) {
     #point-buy-page {
-        --ability-control-size: clamp(0.85rem, 3.4vw, 1.1rem);
+        --ability-control-size: 1.5rem;
         --ability-control-gap: 0.1rem;
     }
 }
 
-/* [AI-Assisted: Copilot SDK | 2026-12-12]
-   Intent: Match the new home and tutorial mockup while fitting its panels to different screens. */
+/* [AI-Assisted: Copilot SDK | 2026-12-13]
+   Intent: Keep the landing brand legible and center the About copy in the shared dark palette. */
 #welcome-page {
     display: grid !important;
     width: 100%;
     max-width: none;
     min-height: 100dvh;
     margin: 0;
+    padding: 0 !important;
     place-items: center;
+    background: #000;
     color: #f0efed;
 }
 
@@ -1736,14 +1733,14 @@ body {
 
 .welcome-panel {
     display: flex;
-    width: min(100%, 56rem);
-    min-height: min(28rem, calc(100dvh - 2rem));
+    width: 100%;
+    min-height: 100dvh;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: clamp(1.5rem, 5vh, 3rem);
     padding: clamp(1.25rem, 4vw, 3rem);
-    background: #000;
+    background: transparent;
 }
 
 .welcome-title {
@@ -1751,6 +1748,17 @@ body {
     color: var(--guide-red);
     font-size: clamp(2rem, 5vw, 3.5rem);
     text-align: center;
+}
+
+.welcome-brand {
+    text-align: center;
+}
+
+.welcome-subtitle {
+    margin: 0.5rem 0 0;
+    color: #f0efed;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(0.95rem, 1.8vw, 1.15rem);
 }
 
 .welcome-actions {
@@ -1778,17 +1786,33 @@ body {
 
 #about-page {
     display: flex;
-    width: min(100%, 56rem);
+    width: 100%;
+    max-width: none;
     min-height: 100dvh;
     flex-direction: column;
     justify-content: center;
     gap: clamp(1.25rem, 4vh, 2.5rem);
     align-items: center;
+    padding: clamp(1.5rem, 5vw, 4rem);
+    background: #000;
     color: #f0efed;
+    text-align: center;
 }
 
 #about-page.d-none {
     display: none !important;
+}
+
+.about-copy {
+    width: min(100%, 56rem);
+    color: #f0efed;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(0.95rem, 1.25vw, 1.1rem);
+    line-height: 1.7;
+}
+
+.about-copy p:last-child {
+    margin-bottom: 0;
 }
 
 #tutorial-prompt-modal .modal-dialog {
@@ -1824,11 +1848,19 @@ body {
     font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
-/* [AI-Assisted: Copilot SDK | 2026-12-12]
-   Intent: Give tutorial copy a scrollable reading area and keep the close button in its own header. */
+/* [AI-Assisted: Copilot SDK | 2026-12-13]
+   Intent: Keep tutorial copy readable and stack the tutorial above an open workflow modal. */
 .tutorial-dialog {
     width: min(96vw, 90rem);
     max-width: none;
+}
+
+#tutorial-modal.modal-over-existing {
+    z-index: 1070;
+}
+
+.modal-backdrop.tutorial-modal-backdrop {
+    z-index: 1065;
 }
 
 #tutorial-modal .modal-content {

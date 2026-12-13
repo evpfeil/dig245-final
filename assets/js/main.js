@@ -257,51 +257,51 @@ const choiceLabels = {
 // [AI-Assisted: Copilot SDK | 2026-12-12]
 // Intent: Match species choices to the artwork files named for each species.
 const speciesArtworkByName = new Map([
-    ["dragonborn", "dragonborn.png"],
-    ["dwarf", "dwarf.png"],
-    ["elf", "elf.png"],
-    ["gnome", "gnome.png"],
-    ["goliath", "goliath.png"],
-    ["halfling", "halfling.png"],
-    ["human", "human.png"],
-    ["orc", "orc.png"],
-    ["tiefling", "tiefling.png"]
+    ["dragonborn", "assets/img/dragonborn.png"],
+    ["dwarf", "assets/img/dwarf.png"],
+    ["elf", "assets/img/elf.png"],
+    ["gnome", "assets/img/gnome.png"],
+    ["goliath", "assets/img/goliath.png"],
+    ["halfling", "assets/img/halfling.png"],
+    ["human", "assets/img/human.png"],
+    ["orc", "assets/img/orc.png"],
+    ["tiefling", "assets/img/tiefling.png"]
 ]);
 // [AI-Assisted: Copilot SDK | 2026-12-12]
 // Intent: Match each class choice with the class artwork files added to the project.
 const classArtworkByName = new Map([
-    ["barbarian", "image 3.png"],
-    ["bard", "image 4.png"],
-    ["cleric", "image 5.png"],
-    ["druid", "image 6.png"],
-    ["fighter", "image 7.png"],
-    ["monk", "image 8.png"],
-    ["paladin", "image 9.png"],
-    ["ranger", "image 10.png"],
-    ["rogue", "image 11.png"],
-    ["sorcerer", "image 12.png"],
-    ["warlock", "image 13.png"],
-    ["wizard", "image 14.png"]
+    ["barbarian", "assets/img/image 3.png"],
+    ["bard", "assets/img/image 4.png"],
+    ["cleric", "assets/img/image 5.png"],
+    ["druid", "assets/img/image 6.png"],
+    ["fighter", "assets/img/image 7.png"],
+    ["monk", "assets/img/image 8.png"],
+    ["paladin", "assets/img/image 9.png"],
+    ["ranger", "assets/img/image 10.png"],
+    ["rogue", "assets/img/image 11.png"],
+    ["sorcerer", "assets/img/image 12.png"],
+    ["warlock", "assets/img/image 13.png"],
+    ["wizard", "assets/img/image 14.png"]
 ]);
 // [AI-Assisted: Copilot SDK | 2026-12-12]
 // Intent: Pair alphabetically ordered background choices with their numbered artwork files.
 const backgroundArtworkByName = new Map([
-    ["acolyte", "image 24.png"],
-    ["artisan", "image 25.png"],
-    ["charlatan", "image 26.png"],
-    ["criminal", "image 27.png"],
-    ["entertainer", "image 28.png"],
-    ["farmer", "image 29.png"],
-    ["guard", "image 30.png"],
-    ["guide", "image 31.png"],
-    ["hermit", "image 32.png"],
-    ["merchant", "image 33.png"],
-    ["noble", "image 34.png"],
-    ["sage", "image 35.png"],
-    ["sailor", "image 36.png"],
-    ["scribe", "image 37.png"],
-    ["soldier", "image 38.png"],
-    ["wayfarer", "image 39.png"]
+    ["acolyte", "assets/img/image 24.png"],
+    ["artisan", "assets/img/image 25.png"],
+    ["charlatan", "assets/img/image 26.png"],
+    ["criminal", "assets/img/image 27.png"],
+    ["entertainer", "assets/img/image 28.png"],
+    ["farmer", "assets/img/image 29.png"],
+    ["guard", "assets/img/image 30.png"],
+    ["guide", "assets/img/image 31.png"],
+    ["hermit", "assets/img/image 32.png"],
+    ["merchant", "assets/img/image 33.png"],
+    ["noble", "assets/img/image 34.png"],
+    ["sage", "assets/img/image 35.png"],
+    ["sailor", "assets/img/image 36.png"],
+    ["scribe", "assets/img/image 37.png"],
+    ["soldier", "assets/img/image 38.png"],
+    ["wayfarer", "assets/img/image 39.png"]
 ]);
 const renderedSelectionUrls = {
     species: "",
@@ -413,7 +413,7 @@ function addWorkflowProgress(page) {
     page.prepend(progress);
 }
 
-[characterPage, proficiencyPage, pointBuyPage, backstoryPage, characterSheetPage]
+[characterPage, proficiencyPage, pointBuyPage, backstoryPage]
     .forEach(addWorkflowProgress);
 
 // [AI-Assisted: Copilot SDK | 2026-11-06]
@@ -573,8 +573,8 @@ async function loadResourceLists() {
     Object.keys(selects).forEach(refreshChoiceControls);
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Load linked species, subspecies, class, subclass, feat, and trait data for expandable selection details.
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Load only species, class, background, feat, and trait details used by the creator.
 async function fetchSelectionData(type, url) {
     if (type === "species") {
         const species = await fetchApi(url);
@@ -598,8 +598,7 @@ async function fetchSelectionData(type, url) {
 
     if (type === "class") {
         const classDetails = await fetchApi(url);
-        const subclasses = await Promise.all((classDetails.subclasses || []).map((subclass) => fetchApi(subclass.url)));
-        return { classDetails, classSubclasses: subclasses };
+        return { classDetails };
     }
 
     if (url.startsWith("manual-background:")) {
@@ -771,13 +770,33 @@ function refreshNextButton() {
     nextButton.classList.toggle("btn-secondary", !ready);
 }
 
-// [AI-Assisted: Copilot SDK | 2026-12-03]
-// Intent: Split shared rules and lineage-specific benefits across the different API description formats.
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Keep subspecies-specific descriptions with their matching lineage options, including bare-name headings.
 function openSpeciesLineageModal() {
     const data = choiceDetailData.species;
     const lineages = data?.speciesSubspecies || [];
     speciesLineageOptions.replaceChildren();
     speciesLineageSharedRules.replaceChildren();
+
+    const parseLineageHeading = (line) => {
+        const trimmedLine = line.trim();
+        for (const lineage of lineages) {
+            const lineageName = lineage.subspecies.name.split(":").at(-1).trim();
+            const escapedName = lineageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const match = trimmedLine.match(new RegExp(
+                `^${escapedName}(?:\\s*\\([^)]*\\))?(?:\\s*([./:-])\\s*(.*))?$`,
+                "i"
+            ));
+            if (match) {
+                return {
+                    lineage,
+                    separator: match[1] || "",
+                    benefitText: (match[2] || "").trim()
+                };
+            }
+        }
+        return null;
+    };
 
     const lineageTraits = (data.speciesTraits || []).filter((trait) => (
         lineages.length > 0
@@ -785,51 +804,56 @@ function openSpeciesLineageModal() {
             if (subspecies.index.startsWith(`${trait.index}-`)) {
                 return true;
             }
-            const lineageName = subspecies.name.split(":").at(-1).trim();
-            const escapedName = lineageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             return String(trait.description || "").split(/\r?\n/).some((line) => (
-                new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-](?:\\s|$)`, "i")
-                    .test(line.trim())
+                Boolean(parseLineageHeading(line))
             ));
         })
     ));
     const sharedTraitContent = lineageTraits.map((trait) => {
         const lines = String(trait.description || "").split(/\r?\n/);
         const benefits = new Map();
+        const sharedFooterLines = [];
         let currentBenefit = null;
         let firstBenefitLine = lines.length;
 
         lines.forEach((line, lineIndex) => {
             const trimmedLine = line.trim();
-            const matchingLineage = lineages.find(({ subspecies }) => {
-                const lineageName = subspecies.name.split(":").at(-1).trim();
-                const escapedName = lineageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                return new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-](?:\\s|$)`, "i").test(trimmedLine);
-            });
+            const lineageHeading = parseLineageHeading(trimmedLine);
 
-            if (matchingLineage) {
+            if (lineageHeading) {
                 firstBenefitLine = Math.min(firstBenefitLine, lineIndex);
-                currentBenefit = matchingLineage.subspecies.index;
-                const escapedName = matchingLineage.subspecies.name.split(":").at(-1).trim()
-                    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                const prefix = new RegExp(`^${escapedName}(?:\\s*\\([^)]*\\))?\\s*[./:-]\\s*`, "i");
-                const isDamageTypeRow = trait.name === "Draconic Ancestry"
-                    && new RegExp(`^${escapedName}\\s*/\\s*`, "i").test(trimmedLine);
-                let benefitText = trimmedLine.replace(prefix, "").trim();
-                if (isDamageTypeRow) {
+                currentBenefit = lineageHeading.lineage.subspecies.index;
+                let benefitText = lineageHeading.benefitText;
+                if (trait.name === "Draconic Ancestry" && lineageHeading.separator === "/") {
                     benefitText = `Damage type: ${benefitText}`;
                 }
                 benefits.set(currentBenefit, benefitText ? [benefitText] : []);
             } else if (currentBenefit && trimmedLine) {
-                benefits.get(currentBenefit).push(trimmedLine);
+                if (/when you select the lineage/i.test(trimmedLine)) {
+                    sharedFooterLines.push(trimmedLine);
+                } else {
+                    benefits.get(currentBenefit).push(trimmedLine);
+                }
             }
         });
 
+        const sharedLines = lines.slice(0, firstBenefitLine);
+        while (sharedLines.length && !sharedLines.at(-1).trim()) {
+            sharedLines.pop();
+        }
+        if (firstBenefitLine < lines.length) {
+            if (/^.+\s*\/\s*damage type$/i.test(sharedLines.at(-1) || "")) {
+                sharedLines.pop();
+            }
+            if (/\b(?:lineages?|ancestors?)\s*:?\s*$/i.test(sharedLines.at(-1) || "")) {
+                sharedLines.pop();
+            }
+        }
+        sharedLines.push(...sharedFooterLines);
+
         return {
             trait,
-            sharedDescription: firstBenefitLine === lines.length
-                ? trait.description
-                : lines.slice(0, firstBenefitLine).join("\n").trim(),
+            sharedDescription: sharedLines.join("\n").trim(),
             benefits: new Map([...benefits].map(([index, benefitLines]) => [
                 index,
                 benefitLines.join("\n").trim()
@@ -1038,8 +1062,8 @@ function capitalizeChoiceLabel(label) {
     return label.replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase());
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Extract direct API proficiency options and retain nested choices for two-step selection.
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Extract direct options and give nested proficiency choices distinct, descriptive labels.
 function getChoiceOptions(choice) {
     if (!Array.isArray(choice.from?.options)) {
         return [];
@@ -1050,7 +1074,7 @@ function getChoiceOptions(choice) {
             return item;
         }
         if (option.option_type === "choice" && option.choice) {
-            const name = capitalizeChoiceLabel(getChoiceDescription(option.choice));
+            const name = capitalizeChoiceLabel(option.choice.desc || getChoiceDescription(option.choice));
             const index = `nested-choice-${name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
             return { index, name, nestedChoice: option.choice };
         }
@@ -1282,8 +1306,8 @@ function appendApiEquipmentOptions(container, options, title) {
     });
 }
 
-// [AI-Assisted: Copilot SDK | 2026-11-11]
-// Intent: Display detailed, independently expandable API information for species, classes, and backgrounds.
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Display the selected class's relevant expandable option details.
 function renderSelectionDetails(type, data = currentCharacterData, panel = choiceInfoContent) {
     panel.replaceChildren();
     const selectedDetail = data?.[type === "class" ? "classDetails" : type];
@@ -1367,23 +1391,6 @@ function renderSelectionDetails(type, data = currentCharacterData, panel = choic
     appendApiDisclosure(panel, "Class details", classFacts.join("\n"));
     appendApiProficiencies(panel, selectedDetail);
     appendApiEquipmentOptions(panel, selectedDetail.starting_equipment_options, "Starting equipment option");
-
-    if (Array.isArray(data.classSubclasses)) {
-        data.classSubclasses.forEach((subclass) => {
-            const subclassContent = appendApiDisclosure(
-                panel,
-                `Subclass: ${subclass.name}${subclass.summary ? ` — ${subclass.summary}` : ""}`,
-                subclass.description || "No description provided by the API."
-            );
-            (subclass.features || []).forEach((feature) => {
-                appendApiDisclosure(
-                    subclassContent,
-                    `Level ${feature.level}: ${feature.name}`,
-                    feature.description || "No description provided by the API."
-                );
-            });
-        });
-    }
 
     if (selectedDetail.class_levels) {
         appendClassLevelOneFeatures(selectedDetail, panel, renderId);
@@ -1551,22 +1558,18 @@ function renderChoiceGroups(preserveScroll = false) {
             return;
         }
 
+        // [AI-Assisted: Copilot SDK | 2026-12-13]
+        // Intent: Keep proficiency choices free of generic info buttons that repeat their visible descriptions.
         categoryGroups.forEach((group) => {
             const fieldset = document.createElement("fieldset");
             fieldset.className = "proficiency-choice-group";
             fieldset.dataset.choiceGroupId = group.id;
 
             const legend = document.createElement("legend");
-            legend.className = "float-none w-auto px-2 fs-6 fw-semibold d-flex align-items-center gap-2";
+            legend.className = "float-none w-auto px-2 fs-6 fw-semibold";
             const groupName = document.createElement("span");
             groupName.textContent = group.source;
-            const infoButton = document.createElement("button");
-            infoButton.className = "btn btn-outline-light rounded-circle guide-info-button";
-            infoButton.type = "button";
-            infoButton.textContent = "i";
-            infoButton.dataset.guideInfo = `${group.source} proficiency choices`;
-            infoButton.setAttribute("aria-label", `About ${group.source} proficiency choices`);
-            legend.append(groupName, infoButton);
+            legend.append(groupName);
             fieldset.append(legend);
 
             const description = document.createElement("p");
@@ -2847,7 +2850,7 @@ async function updateCharacter() {
                     speciesSubspecies: loadedData.speciesSubspecies
                 }
                 : type === "class"
-                    ? { classDetails: loadedData.classDetails, classSubclasses: loadedData.classSubclasses }
+                    ? { classDetails: loadedData.classDetails }
                     : { background: loadedData.background, backgroundFeat: loadedData.backgroundFeat };
             choiceDetailData[type] = typeData;
             choiceDetailErrors[type] = "";
@@ -2947,16 +2950,16 @@ Object.keys(infoButtons).forEach((type) => {
 });
 speciesLineageButton.addEventListener("click", openSpeciesLineageModal);
 choiceInfoCloseButton.addEventListener("click", () => closeChoiceInfo());
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Keep the unique saving-throws explanation while ignoring sections without distinct guidance.
 document.addEventListener("click", (event) => {
-    const infoButton = event.target.closest("[data-guide-info]");
+    const infoButton = event.target.closest('[data-guide-info="Saving throws"]');
     if (!infoButton) {
         return;
     }
 
-    sectionInfoTitle.textContent = `${infoButton.dataset.guideInfo} information`;
-    sectionInfoCopy.textContent = infoButton.dataset.guideInfo === "Saving throws"
-        ? "Your class determines which two saving throws you are proficient in. Add your proficiency bonus when making those saving throws."
-        : "Your explanation goes here.";
+    sectionInfoTitle.textContent = "Saving throws information";
+    sectionInfoCopy.textContent = "Your class determines which two saving throws you are proficient in. Add your proficiency bonus when making those saving throws.";
     bootstrap.Modal.getOrCreateInstance(sectionInfoModal).show();
 });
 document.addEventListener("pointerdown", (event) => {
@@ -2997,15 +3000,22 @@ function showWorkflowPage(activePage) {
     activePage.scrollTop = 0;
 }
 
-// [AI-Assisted: Copilot SDK | 2026-12-12]
-// Intent: Display a specific tutorial slide from the top of its scrollable content.
+// [AI-Assisted: Copilot SDK | 2026-12-13]
+// Intent: Display a tutorial slide above the current page or modal without losing its place.
 function showTutorialAtStep(step, startCreationAfterward = false) {
     startCreationAfterTutorial = startCreationAfterward;
     tutorialFinishButton.textContent = startCreationAfterward ? "Start creating" : "Close tutorial";
     tutorialModal.querySelector(".modal-body").scrollTop = 0;
     tutorialCarousel.to(step - 1);
     updateTutorialNavigation(step - 1);
+    const anotherModalIsOpen = [...document.querySelectorAll(".modal.show")]
+        .some((modal) => modal !== tutorialModal);
+    tutorialModal.classList.toggle("modal-over-existing", anotherModalIsOpen);
     bootstrap.Modal.getOrCreateInstance(tutorialModal).show();
+    if (anotherModalIsOpen) {
+        const backdrops = document.querySelectorAll(".modal-backdrop");
+        backdrops[backdrops.length - 1]?.classList.add("tutorial-modal-backdrop");
+    }
 }
 
 // [AI-Generated: Copilot SDK | 2026-12-12]
@@ -3053,6 +3063,15 @@ tutorialFinishButton.addEventListener("click", () => {
 });
 
 tutorialModal.addEventListener("hidden.bs.modal", () => {
+    const anotherModalIsOpen = [...document.querySelectorAll(".modal.show")]
+        .some((modal) => modal !== tutorialModal);
+    tutorialModal.classList.remove("modal-over-existing");
+    document.querySelectorAll(".modal-backdrop.tutorial-modal-backdrop")
+        .forEach((backdrop) => backdrop.classList.remove("tutorial-modal-backdrop"));
+    if (anotherModalIsOpen) {
+        document.body.classList.add("modal-open");
+    }
+
     if (startCreationAfterTutorial) {
         startCreationAfterTutorial = false;
         showWorkflowPage(characterPage);
